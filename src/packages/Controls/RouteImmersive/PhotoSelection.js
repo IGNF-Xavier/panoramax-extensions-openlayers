@@ -325,4 +325,15 @@ const choose = (points, list) => {
     return frames;
 };
 
-export { STEP, isNight, lineOf, sample, travelHeadings, doubtfulSequences, candidates, choose, bearing, angleBetween };
+/**
+ * Écarte les photos à éviter (serveur saturé) partout où une autre couvre le même point.
+ * @param {Array} list - résultat de candidates()
+ * @param {Function} avoided - (photo) => vrai si la photo est à éviter
+ * @returns {Array} candidats par point
+ */
+const avoid = (list, avoided) => list.map((states) => {
+    const others = states.filter((state) => !avoided(state.photo));
+    return others.length ? others : states;
+});
+
+export { avoid, STEP, isNight, lineOf, sample, travelHeadings, doubtfulSequences, candidates, choose, bearing, angleBetween };

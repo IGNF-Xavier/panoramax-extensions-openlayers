@@ -31,17 +31,18 @@ const paintFrame = (context, trip, index, ratio, view = {}) => {
         if (after && fade > 0) {
             draw(context, after, 1, fade);
         }
-    } else if (!frame.photo) {
+    } else if (!frame.photo || buffer.failed(index)) {
         context.fillStyle = "#222";
         context.fillRect(0, 0, width, height);
         context.textAlign = "center";
         context.font = `600 ${unit}px sans-serif`;
         // avertissement : orange du DSFR
-        const box = context.measureText("Pas de photo sur ce tronçon").width + unit * 2;
+        const message = frame.photo ? "Photo indisponible" : "Pas de photo sur ce tronçon";
+        const box = context.measureText(message).width + unit * 2;
         context.fillStyle = "#b34000";
         context.fillRect((width - box) / 2, height / 2 - unit * 1.5, box, unit * 2.4);
         context.fillStyle = "#fff";
-        context.fillText("Pas de photo sur ce tronçon", width / 2, height / 2);
+        context.fillText(message, width / 2, height / 2);
     }
     // flèche de cheminement et noms des voies, incrustés pour figurer aussi dans la vidéo exportée
     if (image) {

@@ -12,6 +12,10 @@ const PARALLEL = 4;        // téléchargements simultanés
 const MAX_SOURCE = 5760;   // largeur maximale d'un panorama (px)
 const HFOV = 90;           // champ horizontal restitué (°)
 const ZOOM = 1.14;         // grossissement maximal du travelling avant
+const RETRIES = 8;         // essais d'une photo refusée par un serveur saturé
+
+/** Attente avant un nouvel essai : 5, 10, 20 puis 30 s. */
+const retryDelay = (attempt) => Math.min(30000, 5000 * 2 ** (attempt - 1));
 
 const VERTEX = `#version 300 es
     in vec2 position;
@@ -97,7 +101,7 @@ function createRenderer () {
  * Réserve d'images autour de la position de lecture.
  * @param {Array} frames suite issue de Selection.choose
  */
-function createBuffer (frames, metadata) {
+function createBuffer (frames, metadata, onBusy) {
     const renderer = createRenderer();
     const images = new Map();      // indice -> image prête
     const pending = new Map();     // indice -> annulation
@@ -107,11 +111,26 @@ function createBuffer (frames, metadata) {
     let parallel = PARALLEL;
     let size = [1280, 720];
     let closed = false;
+    const busyHosts = new Set();   // serveurs qui ont refusé : on leur demande une image, pas ses tuiles
+    const attempts = new Map();    // indice -> essais refusés
+    const blockedUntil = new Map();   // serveur -> date du prochain essai
+    const timers = new Map();
 
     async function bitmap (url, signal, options) {
-        const response = await fetch(url, { signal });
+        let response;
+        try {
+            response = await fetch(url, { signal });
+        } catch (error) {
+            // un refus « 429 » sans en-tête CORS arrive ici comme une panne réseau
+            if (error.name !== "AbortError") {
+                error.busy = true;
+            }
+            throw error;
+        }
         if (!response.ok) {
-            throw new Error("image : HTTP " + response.status);
+            const error = new Error("image : HTTP " + response.status);
+            error.busy = response.status === 429 || response.status === 503;
+            throw error;
         }
         return createImageBitmap(await response.blob(), options);
     }
@@ -137,6 +156,21 @@ function createBuffer (frames, metadata) {
             [part.col / grid.cols, part.row / grid.rows, part.cols / grid.cols, part.rows / grid.rows]);
     }
 
+    const hostOf = (i) => new URL(metadata.get(frames[i].photo.id).url, window.location.href).host;
+    const waiting = (i) => !!frames[i]?.photo && !images.has(i) && Date.now() < (blockedUntil.get(hostOf(i)) || 0);
+
+    /** Un serveur a refusé : on ne lui redemande rien avant un moment, les autres continuent. */
+    function refused (host, count) {
+        const until = Math.max(blockedUntil.get(host) || 0, Date.now() + retryDelay(count));
+        blockedUntil.set(host, until);
+        clearTimeout(timers.get(host));
+        timers.set(host, setTimeout(fill, until - Date.now() + 50));
+        busyHosts.add(host);
+        if (onBusy) {
+            onBusy(host);
+        }
+    }
+
     async function load (index, signal) {
         const { photo, point } = frames[index];
         const meta = metadata.get(photo.id);
@@ -158,11 +192,12 @@ function createBuffer (frames, metadata) {
             return small;
         }
         const view = { yaw : (point.heading - photo.heading + 360) % 360, pitch : meta.pitch, roll : meta.roll };
-        if (meta.tiles) {
+        const host = hostOf(index);
+        if (meta.tiles && !busyHosts.has(host)) {
             try {
                 return await loadTiles(meta, view, signal);
             } catch (error) {
-                if (error.name === "AbortError") {
+                if (error.name === "AbortError" || error.busy) {
                     throw error;
                 }
                 // tuiles indisponibles : le panorama entier
@@ -191,10 +226,13 @@ function createBuffer (frames, metadata) {
             if (!frames[i].photo || (images.has(i) && !stale.has(i)) || pending.has(i) || failed.has(i)) {
                 continue;
             }
+            if (waiting(i)) {
+                continue;
+            }
             const abort = new AbortController();
             pending.set(i, abort);
             load(i, abort.signal).then((image) => {
-                if (closed || !wanted(i)) {
+                if (closed || !wanted(i) || pending.get(i) !== abort) {
                     image.close();
                 } else {
                     if (images.has(i)) {
@@ -204,7 +242,14 @@ function createBuffer (frames, metadata) {
                     stale.delete(i);
                 }
             }).catch((error) => {
-                if (error.name !== "AbortError") {
+                const count = error.busy ? (attempts.get(i) || 0) + 1 : 0;
+                if (count && count <= RETRIES) {
+                    // serveur saturé : on patiente, la photo n'est pas perdue
+                    if (pending.get(i) === abort) {
+                        attempts.set(i, count);
+                        refused(hostOf(i), count);
+                    }
+                } else if (error.name !== "AbortError") {
                     console.warn("photo ignorée", frames[i].photo.id, error);
                     failed.add(i);
                 }
@@ -235,6 +280,26 @@ function createBuffer (frames, metadata) {
             }
         },
         failed : (i) => failed.has(i),
+        /** Vrai si la photo courante ou l'une des suivantes attend un serveur saturé. */
+        blocked : () => waiting(center) || waiting(center + 1) || waiting(center + 2),
+        /** Serveurs qui ont refusé au moins une demande. */
+        busy : () => busyHosts,
+        /** Remplace la suite du trajet à partir d'une position ; les images d'avant sont conservées. */
+        replace (next, from) {
+            frames = next;
+            const later = (key) => key >= from;
+            [...images.keys()].filter(later).forEach((i) => {
+                images.get(i).close();
+                images.delete(i);
+            });
+            [...pending.keys()].filter(later).forEach((i) => {
+                pending.get(i).abort();
+                pending.delete(i);
+            });
+            [stale, failed].forEach((set) => [...set].filter(later).forEach((i) => set.delete(i)));
+            [...attempts.keys()].filter(later).forEach((i) => attempts.delete(i));
+            fill();
+        },
         seek (index) {
             center = index;
             images.forEach((image, i) => {
@@ -272,6 +337,7 @@ function createBuffer (frames, metadata) {
         },
         close () {
             closed = true;
+            timers.forEach(clearTimeout);
             clear();
         }
     };

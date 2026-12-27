@@ -561,9 +561,78 @@ class RouteImmersive extends Control {
         const { points, total, data } = analysis;
         const photos = await fetchPhotos(endpoint, points, analysis.abort.signal);
         const profile = data.transport === "Voiture" ? "car" : "pedestrian";
-        analysis.frames = PhotoSelection.choose(points, PhotoSelection.candidates(points, photos, profile));
+        analysis.candidates = PhotoSelection.candidates(points, photos, profile);
+        analysis.frames = PhotoSelection.choose(points, analysis.candidates);
         analysis.coverage = coverage(analysis.frames, total);
         this._announce(analysis);
+    }
+
+    /**
+     * Un serveur de photos est saturé : la suite du trajet reprend les photos hébergées ailleurs, là où il
+     * y en a. Les photos d'une séquence viennent toutes du même serveur.
+     * @private
+     */
+    async _fallback () {
+        const trip = this._trip;
+        const analysis = this._analysis;
+        if (!trip || !analysis.candidates || this._switching) {
+            return;
+        }
+        const busy = [...trip.buffer.busy()].sort().join();
+        if (busy === trip.busy) {
+            return;
+        }
+        this._switching = true;
+        trip.busy = busy;
+        try {
+            const host = (id) => new URL(trip.metadata.get(id).url, window.location.href).host;
+            // un représentant par séquence dont le serveur n'est pas encore connu
+            const sequences = new window.Map();
+            const unknown = new window.Map();
+            trip.frames.forEach(({ photo }) => photo && sequences.set(photo.sequence, host(photo.id)));
+            analysis.candidates.forEach((states) => states.forEach(({ photo }) => {
+                if (!sequences.has(photo.sequence)) {
+                    unknown.set(photo.sequence, photo.id);
+                }
+            }));
+            const endpoint = this.options.endpoint.replace(/\/+$/, "");
+            (await fetchMetadata(endpoint, [...unknown.values()], analysis.abort.signal)).forEach((meta, id) => trip.metadata.set(id, meta));
+            unknown.forEach((id, sequence) => trip.metadata.has(id) && sequences.set(sequence, host(id)));
+            const hosts = trip.buffer.busy();
+            const list = PhotoSelection.avoid(analysis.candidates, (photo) => hosts.has(sequences.get(photo.sequence)));
+            const chosen = PhotoSelection.choose(analysis.points, list);
+            const missing = chosen.filter((frame) => frame.photo && !trip.metadata.has(frame.photo.id)).map((frame) => frame.photo.id);
+            (await fetchMetadata(endpoint, missing, analysis.abort.signal)).forEach((meta, id) => trip.metadata.set(id, meta));
+            if (this._trip !== trip) {
+                return;
+            }
+            // ce qui est déjà prêt reste en place, le reste est remplacé
+            const from = this._current + trip.buffer.ready();
+            if (from >= trip.frames.length) {
+                return;
+            }
+            const cut = trip.frames[from].point.at;
+            const start = analysis.points.findIndex((point) => point.at >= cut);
+            const tail = PhotoSelection.choose(analysis.points.slice(start), list.slice(start))
+                .map((frame) => frame.photo && !trip.metadata.has(frame.photo.id) ? { photo : null, point : frame.point } : frame);
+            if (tail.some((frame, i) => frame.photo?.id !== trip.frames[from + i]?.photo?.id)) {
+                trip.frames = trip.frames.slice(0, from).concat(tail);
+                trip.switched = true;
+                trip.buffer.replace(trip.frames, from);
+                this._progress.value = String(Math.round(trip.frames[this._current].point.at));
+                this._paintWhenReady();
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                logger.warn(error.message);
+            }
+        } finally {
+            this._switching = false;
+        }
+        // un autre serveur a pu refuser entre-temps
+        if (this._trip === trip && [...trip.buffer.busy()].sort().join() !== trip.busy) {
+            this._fallback();
+        }
     }
 
     /** Affiche la couverture dans le panneau, et les tronçons sans photo sur la carte. @private */
@@ -700,7 +769,7 @@ class RouteImmersive extends Control {
             }
         });
         this._trip = { points : analysis.points, frames : frames, metadata : metadata, names : analysis.names,
-            buffer : createBuffer(frames, metadata) };
+            buffer : createBuffer(frames, metadata, () => this._fallback()) };
         this._current = 0;
     }
 
@@ -781,10 +850,16 @@ class RouteImmersive extends Control {
             still : this._reducedMotion()
         });
         const { buffer } = this._trip;
-        this._photoLoading.hidden = !(frame.photo && !buffer.get(this._current) &&
-            !buffer.failed(this._current) && this._viewerContainer.hidden);
+        const loading = frame.photo && !buffer.get(this._current) && !buffer.failed(this._current);
+        const blocked = buffer.blocked() && (loading || (this._playing && this._waiting));
+        this._photoLoading.hidden = !((loading || blocked) && this._viewerContainer.hidden);
+        const wait = blocked ? "Le serveur de photos est saturé, nouvel essai dans quelques secondes…" : "Chargement de la photo…";
+        if (this._photoLoading.lastChild.textContent !== wait) {
+            this._photoLoading.lastChild.textContent = wait;
+        }
         const date = frame.photo ? ` · ${new Date(frame.photo.time).toLocaleDateString("fr-FR")}` : "";
-        const info = `${Math.round(frame.point.at)} m · photo ${this._current + 1}/${frames.length}${date}`;
+        const switched = this._trip.switched ? " · serveur saturé, photos d'autres serveurs" : "";
+        const info = `${Math.round(frame.point.at)} m · photo ${this._current + 1}/${frames.length}${date}${switched}`;
         if (this._info.textContent !== info) {
             this._info.textContent = info;
         }
@@ -874,7 +949,8 @@ class RouteImmersive extends Control {
         this._lastTime = time;
         const { frames, buffer } = this._trip;
         if (this._waiting) {
-            const needed = Math.min(START_BUFFER, frames.length - this._current);
+            // serveur saturé : on repart dès qu'on a quelques images, sans attendre une réserve complète
+            const needed = Math.min(buffer.busy().size ? 2 : START_BUFFER, frames.length - this._current);
             buffer.pace(4);
             if (buffer.ready() < needed) {
                 // la photo courante s'affiche dès qu'elle arrive, sans attendre les suivantes

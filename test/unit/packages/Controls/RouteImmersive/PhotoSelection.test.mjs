@@ -93,3 +93,11 @@ test("les instructions fusionnées par le widget Route ne sont pas parcourues de
     ] });
     assert.deepStrictEqual(line, [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [4, 4]]);
 });
+
+test("un serveur saturé n'est gardé que là où aucune autre photo ne couvre le point", async () => {
+    const { avoid } = await import("../../../../../src/packages/Controls/RouteImmersive/PhotoSelection.js");
+    const state = (host) => ({ photo : { host } });
+    const list = [[state("a"), state("b")], [state("a")], []];
+    const kept = avoid(list, (photo) => photo.host === "a");
+    assert.deepStrictEqual(kept, [[list[0][1]], [list[1][0]], []]);
+});
