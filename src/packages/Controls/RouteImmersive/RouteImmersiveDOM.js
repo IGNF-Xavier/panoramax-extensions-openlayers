@@ -84,7 +84,17 @@ var RouteImmersiveDOM = {
         const wait = document.createElement("span");
         wait.textContent = "Chargement de la vue à 360°…";
         this._lookLoading.append(spinner, wait);
-        stage.append(this._canvas, this._viewerContainer, this._cornerDock, this._lookLoading);
+        // et pendant le téléchargement d'une photo
+        this._photoLoading = element("div", "gpf-route-immersive__loading");
+        this._photoLoading.setAttribute("role", "status");
+        this._photoLoading.hidden = true;
+        const photoSpinner = element("span", "gpf-route-immersive__spinner");
+        photoSpinner.setAttribute("aria-hidden", "true");
+        const photoWait = document.createElement("span");
+        photoWait.textContent = "Chargement de la photo…";
+        this._photoLoading.append(photoSpinner, photoWait);
+        stage.tabIndex = -1;
+        stage.append(this._canvas, this._viewerContainer, this._cornerDock, this._lookLoading, this._photoLoading);
 
         const toolbar = element("div", "gpf-route-immersive__toolbar");
         this._previousButton = button(this._addUID("GProuteImmersivePrevious"), "Photo précédente", "fr-btn--tertiary", "");
@@ -115,26 +125,78 @@ var RouteImmersiveDOM = {
         speedLabel.appendChild(this._speed);
 
         this._lookButton = button(this._addUID("GProuteImmersiveLook"), "Regarder autour (360°)", "fr-btn--tertiary", "360°");
-        withIcon(this._lookButton, "look");
         this._lookButton.setAttribute("aria-pressed", "false");
         this._exportButton = button(this._addUID("GProuteImmersiveExport"), "Exporter la vidéo", "fr-btn--tertiary", "Exporter");
         withIcon(this._exportButton, "export");
+        this._shareButton = button(this._addUID("GProuteImmersiveShare"), "Copier le lien vers cet endroit", "fr-btn--tertiary", "Partager");
+        withIcon(this._shareButton, "share");
 
         const transport = element("div", "gpf-route-immersive__group");
         transport.append(this._previousButton, this._playButton, this._nextButton);
         const actions = element("div", "gpf-route-immersive__group gpf-route-immersive__actions");
-        actions.append(speedLabel, this._lookButton, this._exportButton);
+        actions.append(speedLabel, this._lookButton, this._shareButton);
+        // à gauche, ce qui sert moins souvent : export et profil
+        const tools = element("div", "gpf-route-immersive__group gpf-route-immersive__tools");
+        tools.append(this._exportButton);
         // barre de défilement et ses repères de changement de direction
         const timeline = element("div", "gpf-route-immersive__timeline");
         this._turnMarks = element("div", "gpf-route-immersive__turns");
-        timeline.append(this._turnMarks, this._progress);
-        toolbar.append(timeline, transport, actions);
+        this._gapStrip = element("div", "gpf-route-immersive__gaps");
+        this._gapStrip.hidden = true;
+        // profil altimétrique, à l'aplomb de la barre
+        this._profile = element("div", "gpf-route-immersive__profile");
+        this._profile.hidden = true;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 1000 40");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.setAttribute("aria-hidden", "true");
+        this._profileArea = document.createElementNS(ns, "path");
+        this._profileCursor = document.createElementNS(ns, "line");
+        this._profileCursor.setAttribute("y1", "0");
+        this._profileCursor.setAttribute("y2", "40");
+        this._profileCursor.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.append(this._profileArea, this._profileCursor);
+        const chart = element("div", "gpf-route-immersive__profile-chart");
+        this._profileHigh = element("span", "gpf-route-immersive__profile-scale");
+        this._profileLow = element("span", "gpf-route-immersive__profile-scale gpf-route-immersive__profile-scale--low");
+        chart.append(svg, this._profileHigh, this._profileLow);
+        // le titre replie et déplie le graphique
+        this._profileToggle = element("button", "gpf-route-immersive__profile-toggle gpf-btn fr-btn fr-btn--sm fr-btn--tertiary-no-outline");
+        this._profileToggle.type = "button";
+        this._profileToggle.id = this._addUID("GProuteImmersiveProfileToggle");
+        const profileTitle = document.createElement("span");
+        profileTitle.textContent = "Profil";
+        this._profileText = element("span", "gpf-route-immersive__profile-text");
+        this._profileToggle.append(profileTitle);
+        this._profileToggle.title = "Afficher ou masquer le profil altimétrique";
+        chart.id = this._addUID("GProuteImmersiveProfile");
+        this._profileChart = chart;
+        this._profileToggle.setAttribute("aria-controls", chart.id);
+        chart.append(this._profileText);
+        this._profile.append(chart);
+        tools.append(this._profileToggle);
+        timeline.append(this._turnMarks, this._progress, this._gapStrip, this._profile);
+        toolbar.append(timeline, tools, transport, actions);
         overlay.append(header, stage, toolbar);
         // une seule bascule : dans le panneau sous « Arrivée », au-dessus de la mini-carte en immersion
         const views = this._createViewSwitch("GProuteImmersiveViews");
         this._closeButton = views.map;
         this._openButton = views.immersive;
         this._switch = views.element;
+
+        // sous la bascule : couverture photo du trajet et partage
+        this._summary = element("div", "gpf-route-immersive__summary");
+        this._summaryText = element("p", "gpf-route-immersive__summary-text");
+        this._summaryText.setAttribute("role", "status");
+        this._contribute = element("a", "gpf-route-immersive__contribute fr-link fr-link--sm");
+        this._contribute.href = "https://panoramax.fr";
+        this._contribute.target = "_blank";
+        this._contribute.rel = "noopener";
+        this._contribute.textContent = "Ajouter les photos manquantes sur Panoramax";
+        this._shareStart = button(this._addUID("GProuteImmersiveShareStart"), "Copier le lien vers cet itinéraire", "fr-btn--tertiary", "Partager");
+        withIcon(this._shareStart, "share");
+        this._summary.append(this._summaryText, this._contribute, this._shareStart);
 
         // barre de l'export en arrière-plan, en bas de la carte
         this._exportBar = element("div", "gpf-route-immersive__export");

@@ -7,7 +7,10 @@
 const STEP = 10; // un point d'itinéraire tous les 10 m
 const MAX_DIST = 18; // écart maximal d'une photo à l'itinéraire (m)
 const MAX_ANGLE = 45; // photo classique : écart de visée toléré (°)
-const GAP_COST = 12; // coût d'un point sans photo
+const GAP_COST = 30; // coût d'un point sans photo : les préférences ne créent pas de trous
+const NIGHT_COST = 5; // prise de vue de nuit
+const DOUBT_COST = 10; // orientation de la photo douteuse
+const YEAR_COST = 0.6; // par année d'ancienneté, jusqu'à 8
 // circulation à droite : surcoût d'un passage à contresens ou sur la voie de gauche
 const SIDE_COSTS = {
     car : { wrongWay : 8, leftSide : 2 },
@@ -30,6 +33,27 @@ const bearing = (a, b) => {
 const angleBetween = (a, b) => Math.abs((a - b + 540) % 360 - 180);
 
 /**
+ * La prise de vue a-t-elle été faite de nuit ? D'après la hauteur du soleil à cet instant et à cet endroit.
+ * @param {Object} photo - {time, coord}
+ * @returns {Boolean} soleil à moins de 3° sur l'horizon
+ */
+const isNight = ({ time, coord : [lon, lat] }) => {
+    const date = new Date(time);
+    const day = (time - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86400000;
+    const declination = rad(-23.44) * Math.cos(2 * Math.PI * (day + 10) / 365);
+    const hour = date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15;
+    const sine = Math.sin(rad(lat)) * Math.sin(declination) +
+        Math.cos(rad(lat)) * Math.cos(declination) * Math.cos(rad(15 * (hour - 12)));
+    return sine < Math.sin(rad(3));
+};
+
+/** Écart de saison entre deux dates : 0 (même époque de l'année) à 1 (six mois). */
+const seasonGap = (a, b) => {
+    const days = Math.abs(a - b) / 86400000 % 365.25;
+    return Math.min(days, 365.25 - days) / 182.6;
+};
+
+/**
  * Ligne complète d'un résultat d'itinéraire. Selon la ressource, la géométrie est globale
  * (routeGeometry) ou répartie entre les instructions.
  * @param {Object} results - résultats du widget Route
@@ -43,8 +67,17 @@ const lineOf = (results) => {
         return results.routeGeometry.coordinates;
     }
     const line = [];
+    // le widget Route fusionne les instructions qui se répètent en ajoutant leurs coordonnées à la
+    // première, mais laisse les suivantes dans la liste : déjà parcourues, on les saute
+    let previous = "";
     (results.routeInstructions || []).forEach((instruction) => {
-        ((instruction.geometry && instruction.geometry.coordinates) || []).forEach((coordinate) => {
+        const coordinates = (instruction.geometry && instruction.geometry.coordinates) || [];
+        const path = `;${coordinates.join(";")};`;
+        if (coordinates.length > 1 && previous.includes(path)) {
+            return;
+        }
+        previous = path;
+        coordinates.forEach((coordinate) => {
             const last = line[line.length - 1];
             // les tronçons se raccordent : on ne répète pas le point commun
             if (!last || last[0] !== coordinate[0] || last[1] !== coordinate[1]) {
@@ -128,6 +161,41 @@ const travelHeadings = (photos) => {
 };
 
 /**
+ * Cap de chaque séquence douteux : Panoramax donne 0° quand l'appareil n'a enregistré aucune orientation,
+ * et certains caps ne suivent pas du tout le sens de marche.
+ * @param {Array} photos - photos {id, sequence, heading}
+ * @param {Map} travel - résultat de travelHeadings()
+ * @returns {Object} {missing : séquences sans cap, erratic : séquences au cap incohérent}
+ */
+const doubtfulSequences = (photos, travel) => {
+    const sequences = new Map();
+    photos.forEach((photo) => {
+        if (!sequences.has(photo.sequence)) {
+            sequences.set(photo.sequence, []);
+        }
+        sequences.get(photo.sequence).push(photo);
+    });
+    const missing = new Set();
+    const erratic = new Set();
+    sequences.forEach((list, sequence) => {
+        if (list.every((photo) => !photo.heading)) {
+            missing.add(sequence);
+            return;
+        }
+        // l'écart entre le cap et le sens de marche doit rester à peu près constant
+        const gaps = list.filter((photo) => travel.has(photo.id)).map((photo) => rad(photo.heading - travel.get(photo.id)));
+        if (gaps.length >= 6) {
+            const x = gaps.reduce((sum, gap) => sum + Math.cos(gap), 0);
+            const y = gaps.reduce((sum, gap) => sum + Math.sin(gap), 0);
+            if (Math.hypot(x, y) / gaps.length < 0.5) {
+                erratic.add(sequence);
+            }
+        }
+    });
+    return { missing : missing, erratic : erratic };
+};
+
+/**
  * Pour chaque point, la meilleure photo de chaque séquence.
  * @param {Array} points - résultat de sample()
  * @param {Array} photos - photos {id, sequence, coord, heading, time, is360}
@@ -140,6 +208,11 @@ const candidates = (points, photos, profile = "pedestrian", now = Date.now()) =>
         return [];
     }
     const xy = projector(points[0].coord[1]);
+    const travel = travelHeadings(photos);
+    const { missing, erratic } = doubtfulSequences(photos, travel);
+    // sans cap enregistré, on suppose la caméra tournée dans le sens de la marche ; sans ce sens, on écarte
+    photos = photos.filter((photo) => !missing.has(photo.sequence) || travel.has(photo.id))
+        .map((photo) => missing.has(photo.sequence) ? Object.assign({}, photo, { heading : travel.get(photo.id) }) : photo);
     // index spatial par cases, pour les longs trajets
     const cells = new Map();
     photos.forEach((photo) => {
@@ -150,7 +223,6 @@ const candidates = (points, photos, profile = "pedestrian", now = Date.now()) =>
         }
         cells.get(key).push({ photo : photo, pos : pos });
     });
-    const travel = travelHeadings(photos);
     const sides = profile === "car" ? SIDE_COSTS.car : SIDE_COSTS.pedestrian;
 
     return points.map((point) => {
@@ -178,11 +250,14 @@ const candidates = (points, photos, profile = "pedestrian", now = Date.now()) =>
             const wrongWay = travel.has(photo.id) && angleBetween(travel.get(photo.id), point.heading) > 90;
             // positif à droite de l'axe ; marge de 1 m pour l'imprécision GPS
             const offset = (pos[0] - center[0]) * ahead[1] - (pos[1] - center[1]) * ahead[0];
-            const cost = distance / 5 + Math.min(years, 8) * 0.4 + (photo.is360 ? 0 : 4) +
+            const night = isNight(photo);
+            const cost = distance / 5 + Math.min(years, 8) * YEAR_COST + (photo.is360 ? 0 : 4) + (night ? NIGHT_COST : 0) +
+                // un cap incohérent montrerait un mur ou le bas-côté
+                (erratic.has(photo.sequence) ? DOUBT_COST : 0) + (missing.has(photo.sequence) ? DOUBT_COST / 2 : 0) +
                 (wrongWay ? sides.wrongWay : 0) + (offset < -1 ? sides.leftSide : 0);
             const known = best.get(photo.sequence);
             if (!known || cost < known.cost) {
-                best.set(photo.sequence, { photo : photo, cost : cost });
+                best.set(photo.sequence, { photo : photo, cost : cost, night : night });
             }
         });
         return [...best.values()].sort((a, b) => a.cost - b.cost).slice(0, 25);
@@ -194,7 +269,8 @@ const transition = (a, b) => {
         return a === b ? 0 : 3;
     }
     if (a.photo.sequence !== b.photo.sequence) {
-        return 9;
+        // changer de séquence coûte davantage si la saison ou la lumière changent aussi
+        return 9 + 4 * seasonGap(a.photo.time, b.photo.time) + (a.night !== b.night ? 4 : 0);
     }
     // même séquence mais passage différent (aller-retour, boucle)
     return Math.abs(a.photo.time - b.photo.time) > 60000 ? 6 : 0;
@@ -249,4 +325,4 @@ const choose = (points, list) => {
     return frames;
 };
 
-export { STEP, lineOf, sample, travelHeadings, candidates, choose, bearing, angleBetween };
+export { STEP, isNight, lineOf, sample, travelHeadings, doubtfulSequences, candidates, choose, bearing, angleBetween };

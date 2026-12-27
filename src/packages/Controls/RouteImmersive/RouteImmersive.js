@@ -19,6 +19,8 @@ import SelectorID from "../../Utils/SelectorID";
 import RouteImmersiveDOM from "./RouteImmersiveDOM";
 import * as PhotoSelection from "./PhotoSelection";
 import { fetchPhotos, fetchMetadata } from "./PhotoSource";
+import { fetchRoads, fetchProfile } from "./RouteServices";
+import { coverage, slowdown, namesAlong, writeShare, readShare } from "./Trip";
 import { createBuffer } from "./FrameBuffer";
 import { paintFrame } from "./Painter";
 import { allTurns } from "./Guidance";
@@ -27,6 +29,9 @@ import { exportVideo } from "./VideoExport";
 var logger = Logger.getLogger("routeimmersive");
 
 const START_BUFFER = 12; // images prêtes avant de (re)partir
+const SWIPE = 3; // photos franchies par un balayage, soit une trentaine de mètres
+const PROFILE_KEY = "gpf-route-immersive-profile"; // choix « profil déplié », conservé
+const NARROW = 576; // largeur d'image (px) sous laquelle le profil est replié d'office
 const ORTHO = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0" +
     "&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg" +
     "&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
@@ -34,7 +39,7 @@ const ORTHO = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1
 /**
  * @classdesc
  * Itinéraire immersif : parcourt en photos Panoramax le trajet calculé par le widget Route,
- * et permet d'en exporter une vidéo.
+ * et permet d'en exporter une vidéo. La part du trajet disposant de photos est annoncée dès le calcul.
  *
  * @alias ol.control.RouteImmersive
  * @module RouteImmersive
@@ -48,6 +53,7 @@ class RouteImmersive extends Control {
      * @param {String} [options.endpoint="https://api.panoramax.xyz/api"] - API Panoramax
      * @param {Number} [options.speed=16] - vitesse de lecture en m/s (10, 16 ou 35)
      * @param {Boolean} [options.videoExport=true] - propose l'export vidéo
+     * @param {Boolean} [options.share=true] - lien de partage dans le fragment de l'adresse, relu à l'ouverture de la page
      * @fires routeimmersive:open
      * @fires routeimmersive:close
      * @fires routeimmersive:export
@@ -71,10 +77,12 @@ class RouteImmersive extends Control {
         this.options = Object.assign({
             endpoint : "https://api.panoramax.xyz/api",
             speed : 16,
-            videoExport : true
+            videoExport : true,
+            share : true
         }, options);
         this._uid = SelectorID.generate();
 
+        this._analysis = null; // photos, noms et profil du dernier itinéraire
         this._trip = null; // {frames, metadata, buffer}
         this._current = 0;
         this._progressRatio = 0;
@@ -107,6 +115,10 @@ class RouteImmersive extends Control {
         if (map) {
             route.on("route:compute", this._onCompute);
             route.on("route:newresults", this._onNewResults);
+            // après l'ajout du contrôle à la carte : le panneau doit exister
+            if (this.options.share) {
+                setTimeout(() => this._restoreShare(), 0);
+            }
         } else {
             route.un("route:compute", this._onCompute);
             route.un("route:newresults", this._onNewResults);
@@ -126,9 +138,7 @@ class RouteImmersive extends Control {
      * @returns {Promise} résolue quand la vue est affichée
      */
     async open () {
-        const data = this.options.route.getData();
-        const line = PhotoSelection.lineOf(data.results);
-        if (!this.getMap() || line.length < 2 || this._abort) {
+        if (!this.getMap() || !this._analysis || this._abort) {
             return;
         }
         this._openButton.disabled = true;
@@ -136,12 +146,17 @@ class RouteImmersive extends Control {
         try {
             const resume = !!this._trip;
             if (!this._trip) {
-                await this._prepare(line, data.transport, abort.signal);
+                await this._prepare(abort.signal);
             }
             if (abort.signal.aborted || !this._trip) {
                 return;
             }
             const map = this.getMap();
+            // la première image se prépare pendant le zoom sur le lieu
+            if (!resume && this._stage.clientWidth) {
+                this._resize();
+                this._trip.buffer.seek(this._sharedPosition ? this._indexAt(this._sharedPosition) : this._current);
+            }
             const frame = this._trip.frames[this._current];
             // zoom sur le lieu avant de fondre vers la rue
             await new Promise((resolve) => map.getView().animate({
@@ -158,7 +173,7 @@ class RouteImmersive extends Control {
             this._overlay.classList.add("is-open");
             if (!resume) {
                 this._createMinimap();
-                this._createTurnMarks();
+                this._createTimeline();
             }
             // le panneau et les boutons de la carte se rangent, la vue prend toute la place
             map.getTargetElement().classList.add("gpf-immersive-open");
@@ -166,10 +181,10 @@ class RouteImmersive extends Control {
             this._resize();
             this._resizeObserver = new ResizeObserver(() => this._resize());
             this._resizeObserver.observe(this._stage);
-            this._step(this._current);
+            this._step(this._sharedPosition ? this._indexAt(this._sharedPosition) : this._current);
             this._playButton.focus();
             this.dispatchEvent("routeimmersive:open");
-            if (!resume && !this._reducedMotion()) {
+            if (!resume && !this._reducedMotion() && !this._sharedPosition) {
                 this._play();
             }
         } catch (error) {
@@ -242,6 +257,9 @@ class RouteImmersive extends Control {
         } else {
             this.element.appendChild(this._switch);
         }
+        if (this._analysis) {
+            this._switch.after(this._summary);
+        }
     }
 
     // ################################################################### //
@@ -260,15 +278,24 @@ class RouteImmersive extends Control {
         this._playButton.addEventListener("click", () => this._playing ? this._pause() : this._play());
         this._previousButton.addEventListener("click", () => this._step(this._current - 1));
         this._nextButton.addEventListener("click", () => this._step(this._current + 1));
-        this._progress.addEventListener("input", () => this._step(Number(this._progress.value)));
+        this._progress.addEventListener("input", () => this._step(this._indexAt(Number(this._progress.value))));
+        this._shareButton.addEventListener("click", () => this._share(this._shareButton, this._trip.frames[this._current].point.at));
+        this._shareStart.addEventListener("click", () => this._share(this._shareStart, 0));
+        this._shareButton.hidden = !this.options.share;
+        this._profileToggle.addEventListener("click", () => {
+            const open = this._profile.hidden;
+            this._showProfile(open);
+            try {
+                window.localStorage.setItem(PROFILE_KEY, open ? "open" : "closed");
+            } catch (error) {
+                // le choix vaudra pour cette visite seulement
+            }
+        });
         this._lookButton.addEventListener("click", () => this._look(this._viewerContainer.hidden));
         this._exportButton.addEventListener("click", () => this._startExport());
         this._exportCancel.addEventListener("click", () => this._endExport());
-        this._overlay.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                this.close();
-            }
-        });
+        this._overlay.addEventListener("keydown", (e) => this._onKey(e));
+        this._bindSwipe();
         this._exportButton.hidden = !this.options.videoExport || typeof window === "undefined" || !window.MediaRecorder;
     }
 
@@ -286,24 +313,135 @@ class RouteImmersive extends Control {
         }
     }
 
-    /** Pose un repère cliquable à chaque changement de direction. @private */
-    _createTurnMarks () {
-        const { points, frames } = this._trip;
-        const last = Math.max(1, frames.length - 1);
-        const marks = allTurns(points).map((turn) => {
-            let index = frames.findIndex((frame) => frame.point.at >= turn.at);
-            index = index < 0 ? last : index;
+    /** Espace : lecture ou pause ; flèches : photo précédente ou suivante ; Début, Fin ; Échap : carte. @private */
+    _onKey (e) {
+        const tag = e.target.tagName;
+        if (e.key === "Escape") {
+            this.close();
+            return;
+        }
+        // la liste des vitesses, les boutons et la visionneuse 360° gardent leur clavier
+        if (!this._trip || tag === "SELECT" || this._viewerContainer.contains(e.target) || (e.key === " " && tag === "BUTTON")) {
+            return;
+        }
+        const actions = {
+            " " : () => this._playing ? this._pause() : this._play(),
+            ArrowLeft : () => this._step(this._current - 1),
+            ArrowRight : () => this._step(this._current + 1),
+            Home : () => this._step(0),
+            End : () => this._step(this._trip.frames.length - 1)
+        };
+        if (actions[e.key]) {
+            e.preventDefault();
+            e.stopPropagation();
+            actions[e.key]();
+        }
+    }
+
+    /** Sur l'image : balayage vers la gauche pour avancer, vers la droite pour reculer ; toucher pour lire. @private */
+    _bindSwipe () {
+        let start = null;
+        this._canvas.addEventListener("pointerdown", (e) => {
+            start = { x : e.clientX, y : e.clientY };
+            // le clavier reste actif après un clic sur l'image
+            this._stage.focus({ preventScroll : true });
+        });
+        this._canvas.addEventListener("pointercancel", () => start = null);
+        this._canvas.addEventListener("pointerup", (e) => {
+            if (!start || !this._trip) {
+                return;
+            }
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            start = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                this._step(this._current + (dx < 0 ? SWIPE : -SWIPE));
+            } else if (e.pointerType === "touch" && Math.hypot(dx, dy) < 10) {
+                this._playing ? this._pause() : this._play();
+            }
+        });
+    }
+
+    /** Photo affichée à une distance donnée du départ. @private */
+    _indexAt (at) {
+        const { frames } = this._trip;
+        let index = 0;
+        while (index < frames.length - 1 && frames[index + 1].point.at <= at) {
+            index++;
+        }
+        return index;
+    }
+
+    /** Barre de défilement en mètres : repères de direction, tronçons sans photo et profil. @private */
+    _createTimeline () {
+        const { turns, total, coverage : { gaps } } = this._analysis;
+        const length = total || 1;
+        this._progress.max = String(Math.round(length));
+        this._turnMarks.replaceChildren(...turns.map((turn) => {
             const mark = document.createElement("button");
             mark.type = "button";
             mark.className = `gpf-route-immersive__turn gpf-route-immersive__turn--${turn.side}`;
             mark.title = `À ${turn.side} à ${Math.round(turn.at / 10) * 10} m du départ`;
             mark.setAttribute("aria-label", mark.title);
-            mark.style.setProperty("--at", String(index / last));
+            mark.style.setProperty("--at", String(turn.at / length));
             // on se place un peu avant le virage
-            mark.addEventListener("click", () => this._step(index - 2));
+            mark.addEventListener("click", () => this._step(this._indexAt(turn.at - 20)));
             return mark;
-        });
-        this._turnMarks.replaceChildren(...marks);
+        }));
+        this._gapStrip.hidden = !gaps.length;
+        this._gapStrip.replaceChildren(...gaps.map(({ from, to }) => {
+            const gap = document.createElement("span");
+            gap.style.left = `${100 * from / length}%`;
+            gap.style.width = `${100 * Math.min(to - from, length - from) / length}%`;
+            gap.title = `Sans photo sur ${Math.round((to - from) / 10) * 10} m`;
+            return gap;
+        }));
+        this._createProfile();
+    }
+
+    /** Profil déplié ? Le dernier choix de l'usager, sinon selon la place disponible. @private */
+    _profileChoice () {
+        let stored = null;
+        try {
+            stored = window.localStorage.getItem(PROFILE_KEY);
+        } catch (error) {
+            // stockage refusé par le navigateur : on s'en tient à la place disponible
+        }
+        return stored ? stored === "open" : !(this._stage.clientWidth && this._stage.clientWidth < NARROW);
+    }
+
+    /** @private */
+    _showProfile (open) {
+        this._profile.hidden = !open;
+        this._profileToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    /** Dessine le profil en long sous la barre. @private */
+    _createProfile () {
+        const profile = this._analysis && this._analysis.profile;
+        const shown = !!profile && profile.heights.length > 1;
+        this._profileToggle.hidden = !shown;
+        if (!shown) {
+            this._profile.hidden = true;
+            return;
+        }
+        const { heights, up } = profile;
+        const end = heights[heights.length - 1].at || 1;
+        const values = heights.map((point) => point.z);
+        const low = Math.min(...values);
+        const high = Math.max(...values);
+        // échelle calée sur le relief, avec au moins 8 m pour ne pas faire une montagne d'un terrain plat
+        const range = Math.max(8, high - low);
+        // le bas du graphique reste libre pour l'altitude minimale
+        const y = (z) => 30 - 26 * (z - low) / range;
+        const line = heights.map((point) => `${(1000 * point.at / end).toFixed(1)},${y(point.z).toFixed(1)}`);
+        this._profileArea.setAttribute("d", `M0,40 L${line.join(" L")} L1000,40 Z`);
+        // l'altitude maximale est écrite à la hauteur du point le plus haut
+        this._profileHigh.style.bottom = `${100 * (40 - y(high)) / 40}%`;
+        this._profileHigh.textContent = `${Math.round(high)} m`;
+        this._profileLow.textContent = `${Math.round(low)} m`;
+        this._profileText.textContent = `${Math.round(low)} à ${Math.round(high)} m · montée cumulée ${Math.round(up)} m`;
+        this._showProfile(this._profileChoice());
     }
 
     /** @private */
@@ -313,7 +451,167 @@ class RouteImmersive extends Control {
 
     /** @private */
     _onRouteComputed () {
+        const position = this._pendingPosition;
         this._reset(true);
+        const data = this.options.route.getData();
+        const line = PhotoSelection.lineOf(data.results);
+        if (line.length < 2) {
+            return;
+        }
+        this._analyse(line, data).then(() => {
+            // lien partagé : on ouvre à l'endroit désigné
+            if (position) {
+                this._pendingPosition = 0;
+                this._sharedPosition = position;
+                this.open();
+            }
+        }).catch((error) => this._fail(error));
+    }
+
+    /** @private */
+    _fail (error) {
+        if (error.name !== "AbortError") {
+            logger.error(error);
+            this._summaryText.textContent = `Photos Panoramax indisponibles : ${error.message}`;
+        }
+    }
+
+    /**
+     * Dès le calcul de l'itinéraire : choix des photos, couverture, noms des voies et profil.
+     * @private
+     */
+    _analyse (line, data) {
+        const abort = new AbortController();
+        const points = PhotoSelection.sample(line);
+        const analysis = this._analysis = {
+            abort : abort,
+            data : data,
+            points : points,
+            total : points[points.length - 1].at,
+            turns : allTurns(points),
+            names : [],
+            profile : null,
+            frames : null
+        };
+        this._summaryText.textContent = "Recherche des photos Panoramax…";
+        this._contribute.hidden = true;
+        this._shareStart.hidden = !this.options.share;
+        this._dock();
+
+        // noms et profil sont des compléments : leur absence n'empêche rien
+        fetchRoads(points, abort.signal).then((roads) => {
+            analysis.names = namesAlong(points, roads);
+            if (this._trip) {
+                this._trip.names = analysis.names;
+                if (this._isOpen) {
+                    this._render();
+                }
+            }
+        }).catch((error) => error.name === "AbortError" || logger.warn(error.message));
+        fetchProfile(points, abort.signal).then((profile) => {
+            analysis.profile = profile;
+            if (this._trip) {
+                this._createProfile();
+            }
+        }).catch((error) => error.name === "AbortError" || logger.warn(error.message));
+
+        analysis.ready = this._select(analysis);
+        // les descriptions des photos sont demandées d'avance : le clic sur « Immersion » n'attend pas
+        analysis.ready.then(() => this._metadata(analysis)).catch(() => {});
+        return analysis.ready;
+    }
+
+    /** Descriptions des photos retenues, demandées une seule fois par itinéraire. @private */
+    _metadata (analysis) {
+        if (!analysis.metadata) {
+            const endpoint = this.options.endpoint.replace(/\/+$/, "");
+            const ids = analysis.frames.filter((frame) => frame.photo).map((frame) => frame.photo.id);
+            analysis.metadata = fetchMetadata(endpoint, ids, analysis.abort.signal).catch((error) => {
+                analysis.metadata = null;
+                throw error;
+            });
+        }
+        return analysis.metadata;
+    }
+
+    /** Choisit les photos et annonce la couverture. @private */
+    async _select (analysis) {
+        const endpoint = this.options.endpoint.replace(/\/+$/, "");
+        const { points, total, data } = analysis;
+        const photos = await fetchPhotos(endpoint, points, analysis.abort.signal);
+        const profile = data.transport === "Voiture" ? "car" : "pedestrian";
+        analysis.frames = PhotoSelection.choose(points, PhotoSelection.candidates(points, photos, profile));
+        analysis.coverage = coverage(analysis.frames, total);
+        this._announce(analysis);
+    }
+
+    /** Affiche la couverture dans le panneau, et les tronçons sans photo sur la carte. @private */
+    _announce (analysis) {
+        const { percent, gaps } = analysis.coverage;
+        const found = analysis.frames.some((frame) => frame.photo);
+        this._summaryText.textContent = !found ? "Aucune photo Panoramax le long de cet itinéraire." :
+            !gaps.length ? "Photos Panoramax sur tout le trajet." :
+                `Photos Panoramax sur ${percent} % du trajet. Les tronçons sans photo sont en pointillés orange.`;
+        this._contribute.hidden = !gaps.length;
+        this._summaryText.classList.toggle("is-warning", !found || !!gaps.length);
+        this._openButton.disabled = !found;
+        if (this._gapLayer) {
+            this._gapLayer.setMap(null);
+        }
+        const projection = this.getMap().getView().getProjection();
+        const features = gaps.map(({ from, to }) => new Feature(new LineString(analysis.points
+            // un point de plus de chaque côté, pour rejoindre les tronçons couverts
+            .filter((point) => point.at >= from - PhotoSelection.STEP && point.at <= to)
+            .map((point) => fromLonLat(point.coord, projection)))));
+        this._gapLayer = new VectorLayer({
+            source : new VectorSource({ features : features }),
+            style : [
+                new Style({ stroke : new Stroke({ color : "#fff", width : 7 }) }),
+                new Style({ stroke : new Stroke({ color : "#b34000", width : 4, lineDash : [2, 8] }) })
+            ]
+        });
+        this._gapLayer.setMap(this.getMap());
+    }
+
+    /** Copie l'adresse qui rouvre ce trajet à la position donnée. @private */
+    _share (button, position) {
+        const data = this.options.route.getData();
+        const url = new URL(window.location.href);
+        url.hash = writeShare(url.hash, Object.assign({ position : position }, data));
+        const label = button.querySelector("span:last-child");
+        const before = label.textContent;
+        const confirm = (text) => {
+            label.textContent = text;
+            setTimeout(() => label.textContent = before, 2000);
+        };
+        const fallback = () => window.prompt("Lien à copier", url.href);
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url.href).then(() => confirm("Lien copié"), fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    /** Recalcule l'itinéraire désigné par le lien de partage. @private */
+    _restoreShare () {
+        const shared = readShare(window.location.hash);
+        const route = this.options.route;
+        if (!shared || !this.getMap() || this._restored) {
+            return;
+        }
+        this._restored = true;
+        const last = shared.points.length - 1;
+        // le widget numérote départ, étapes puis arrivée : l'arrivée reste en dernier
+        const points = route.getData().points.map((point, i, all) =>
+            i === all.length - 1 ? shared.points[last] : i < last ? shared.points[i] : null);
+        const button = route.element.querySelector("[id^=\"GProute-\"] > button");
+        if (button && button.getAttribute("aria-pressed") !== "true") {
+            button.click();
+        }
+        this._pendingPosition = shared.position;
+        const settings = { transport : shared.transport, computation : shared.computation, exclusions : [] };
+        route.setData(Object.assign({ points : points, results : null }, settings));
+        route.onRouteComputationSubmit(settings);
     }
 
     /** @private */
@@ -327,6 +625,16 @@ class RouteImmersive extends Control {
             this._trip.buffer.close();
             this._trip = null;
         }
+        if (this._analysis) {
+            this._analysis.abort.abort();
+            this._analysis = null;
+        }
+        if (this._gapLayer) {
+            this._gapLayer.setMap(null);
+            this._gapLayer = null;
+        }
+        this._summary.remove();
+        this._sharedPosition = 0;
         this._current = 0;
         if (this._here && this.getMap()) {
             this.getMap().removeOverlay(this._here);
@@ -340,35 +648,34 @@ class RouteImmersive extends Control {
         }
     }
 
-    /** Recherche et choisit les photos de l'itinéraire. @private */
-    async _prepare (line, transport, signal) {
-        const endpoint = this.options.endpoint.replace(/\/+$/, "");
-        const points = PhotoSelection.sample(line);
-        this._message.textContent = "Recherche des photos Panoramax…";
-        const photos = await fetchPhotos(endpoint, points, signal);
-        const profile = transport === "Voiture" ? "car" : "pedestrian";
-        const frames = PhotoSelection.choose(points, PhotoSelection.candidates(points, photos, profile));
-        const ids = frames.filter((frame) => frame.photo).map((frame) => frame.photo.id);
-        if (!ids.length) {
+    /** Prépare les images des photos choisies à l'analyse. @private */
+    async _prepare (signal) {
+        const analysis = this._analysis;
+        this._message.textContent = "Préparation des images…";
+        // une première recherche en échec est relancée
+        await analysis.ready.catch(() => analysis.ready = this._select(analysis));
+        const frames = analysis.frames.map((frame) => Object.assign({}, frame));
+        if (!frames.some((frame) => frame.photo)) {
             this._message.textContent = "Aucune photo Panoramax exploitable le long de cet itinéraire.";
             return;
         }
-        this._message.textContent = "Préparation des images…";
-        const metadata = await fetchMetadata(endpoint, ids, signal);
+        const metadata = await this._metadata(analysis);
+        signal.throwIfAborted();
         frames.forEach((frame) => {
             if (frame.photo && !metadata.has(frame.photo.id)) {
                 frame.photo = null;
             }
         });
-        this._trip = { points : points, frames : frames, metadata : metadata, buffer : createBuffer(frames, metadata) };
+        this._trip = { points : analysis.points, frames : frames, metadata : metadata, names : analysis.names,
+            buffer : createBuffer(frames, metadata) };
         this._current = 0;
-        this._progress.max = String(frames.length - 1);
     }
 
     /** @private */
     _createMinimap () {
         const route = new VectorSource({
-            features : [new Feature(new LineString(this._trip.frames.map((frame) => fromLonLat(frame.point.coord))))]
+            // tout l'itinéraire : les images seules couperaient droit dans les tronçons sans photo
+            features : [new Feature(new LineString(this._trip.points.map((point) => fromLonLat(point.coord))))]
         });
         this._marker = new Feature(new Point(fromLonLat(this._trip.frames[0].point.coord)));
         this._marker.setStyle(new Style({
@@ -404,14 +711,21 @@ class RouteImmersive extends Control {
         const width = Math.round(Math.min(1440, Math.max(320, this._stage.clientWidth * ratio)));
         const height = Math.round(width * (this._stage.clientHeight || 1) / (this._stage.clientWidth || 1));
         this._setSize(width, height);
-        this._render();
+        // changer de taille efface le canevas : on redessine aussitôt
+        if (this._isOpen) {
+            this._render();
+        }
+        this._paintWhenReady();
     }
 
     /** @private */
     _setSize (width, height) {
         this._canvas.width = width;
         this._canvas.height = height;
-        this._trip.buffer.resize([width, height]);
+        // profil déplié : on prépare aussi la hauteur qu'il occupe, pour que le replier ne recharge rien
+        const shown = this._profile.offsetHeight;
+        const spare = shown ? Math.round((shown + 4) * width / (this._stage.clientWidth || width)) : 0;
+        this._trip.buffer.resize([width, height + spare]);
     }
 
     /** @private */
@@ -425,9 +739,19 @@ class RouteImmersive extends Control {
         const position = [from[0] + (to[0] - from[0]) * ratio, from[1] + (to[1] - from[1]) * ratio];
         this._marker.getGeometry().setCoordinates(position);
         this._minimap.getView().setCenter(position);
-        this._progress.value = String(this._current);
+        const at = frame.point.at + (next ? (next.point.at - frame.point.at) * ratio : 0);
+        this._progress.value = String(Math.round(at));
+        this._progress.setAttribute("aria-valuetext", `${Math.round(at)} mètres`);
+        this._profileCursor.setAttribute("x1", String(1000 * at / (this._analysis.total || 1)));
+        this._profileCursor.setAttribute("x2", this._profileCursor.getAttribute("x1"));
 
-        paintFrame(this._canvas.getContext("2d"), this._trip, this._current, ratio);
+        paintFrame(this._canvas.getContext("2d"), this._trip, this._current, ratio, {
+            scale : this._canvas.width / (this._canvas.clientWidth || this._canvas.width),
+            still : this._reducedMotion()
+        });
+        const { buffer } = this._trip;
+        this._photoLoading.hidden = !(frame.photo && !buffer.get(this._current) &&
+            !buffer.failed(this._current) && this._viewerContainer.hidden);
         const date = frame.photo ? ` · ${new Date(frame.photo.time).toLocaleDateString("fr-FR")}` : "";
         const info = `${Math.round(frame.point.at)} m · photo ${this._current + 1}/${frames.length}${date}`;
         if (this._info.textContent !== info) {
@@ -444,18 +768,22 @@ class RouteImmersive extends Control {
         this._current = Math.max(0, Math.min(frames.length - 1, index));
         this._progressRatio = 0;
         buffer.seek(this._current);
-        const shown = this._current;
-        const paint = () => {
-            if (this._playing || shown !== this._current || !this._trip || !this._isOpen) {
-                return;
-            }
-            this._render();
-            if (frames[shown].photo && !buffer.get(shown) && !buffer.failed(shown)) {
-                setTimeout(paint, 100);
-            }
-        };
-        paint();
+        this._paintWhenReady();
         this._look(looking);
+    }
+
+    /** Dessine l'image courante, puis recommence tant que sa photo n'est pas arrivée. @private */
+    _paintWhenReady () {
+        clearTimeout(this._repaint);
+        // en lecture, l'animation s'en charge
+        if (this._playing || !this._trip || !this._isOpen) {
+            return;
+        }
+        this._render();
+        const { frames, buffer } = this._trip;
+        if (frames[this._current].photo && !buffer.get(this._current) && !buffer.failed(this._current)) {
+            this._repaint = setTimeout(() => this._paintWhenReady(), 100);
+        }
     }
 
     /** Se place à l'endroit du tracé désigné sur la mini-carte, en 360°. @private */
@@ -518,6 +846,8 @@ class RouteImmersive extends Control {
             const needed = Math.min(START_BUFFER, frames.length - this._current);
             buffer.pace(4);
             if (buffer.ready() < needed) {
+                // la photo courante s'affiche dès qu'elle arrive, sans attendre les suivantes
+                this._render();
                 this._info.textContent = `Mise en mémoire… ${buffer.ready()}/${needed}`;
                 return;
             }
@@ -528,7 +858,9 @@ class RouteImmersive extends Control {
         const frame = frames[this._current];
         const next = frames[this._current + 1];
         const span = Math.max(10, next ? next.point.at - frame.point.at : 10);
-        this._progressRatio += elapsed * Number(this._speed.value) / span;
+        // on ralentit là où il faut regarder : aux changements de direction
+        const slow = slowdown(this._analysis.turns, frame.point.at + span * this._progressRatio);
+        this._progressRatio += elapsed * Number(this._speed.value) * slow / span;
         if (this._progressRatio >= 1) {
             if (!next) {
                 this._progressRatio = 0;
@@ -612,7 +944,7 @@ class RouteImmersive extends Control {
         if (this._export) {
             return;
         }
-        const { points, frames, metadata } = this._trip;
+        const { points, frames, metadata, names } = this._trip;
         this._exportBar.hidden = false;
         this._exportButton.disabled = true;
         this.getMap().getTargetElement().classList.add("gpf-immersive-exporting");
@@ -621,6 +953,8 @@ class RouteImmersive extends Control {
             points,
             frames,
             metadata,
+            names,
+            turns : this._analysis.turns,
             speed : Number(this._speed.value),
             onProgress : (percent, seconds, paused) => {
                 this._exportProgress.value = percent;

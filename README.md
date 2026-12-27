@@ -11,6 +11,7 @@ Extension non officielle.
 
 - Documentation : https://ignf-xavier.github.io/panoramax-extensions-openlayers/
 - Intégrer dans son site : https://ignf-xavier.github.io/panoramax-extensions-openlayers/integration.html
+- User stories : https://ignf-xavier.github.io/panoramax-extensions-openlayers/user-stories.html
 - Choix de conception : https://ignf-xavier.github.io/panoramax-extensions-openlayers/conception.html
 - Démo Classic : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo-classic.html
 - Démo DSFR : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo-dsfr.html

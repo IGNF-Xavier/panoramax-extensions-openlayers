@@ -9,10 +9,10 @@ const CAMERA_HEIGHT = 2.2; // hauteur supposée de la prise de vue (m)
 const NEAR = 5; // début de la flèche (m)
 const FAR = 30; // fin de la flèche (m)
 
-// icônes de virage, sur une grille de 24 : un trait coudé et sa pointe
+// icônes de virage, sur une grille de 24 : « corner-up » de Remix Icon, comme dans le DSFR
 const TURN_ICONS = {
-    droite : "M7 21v-9a4 4 0 0 1 4-4h8M15 4l4 4-4 4",
-    gauche : "M17 21v-9a4 4 0 0 0-4-4H5M9 4L5 8l4 4"
+    droite : "M5.00013 10.0003L5 19.0002H7L7.0001 12.0003L17.1719 12.0002L13.2222 15.95L14.6364 17.3642L21.0003 11.0002L14.6364 4.63623L13.2222 6.05044L17.1719 10.0002L5.00013 10.0003Z",
+    gauche : "M19.0002 10.0001L19.0004 19H17.0004L17.0003 12.0001L6.82845 12L10.7782 15.9497L9.36396 17.364L3 11L9.36396 4.63599L10.7782 6.05021L6.8284 9.99996L19.0002 10.0001Z"
 };
 
 const rad = (degrees) => degrees * Math.PI / 180;
@@ -89,12 +89,14 @@ const allTurns = (points) => {
 };
 
 /**
- * Dessine la flèche de cheminement et l'annonce de virage.
+ * Dessine la flèche de cheminement, la rue parcourue dessous et, au-dessus, le virage à venir.
  * @param {CanvasRenderingContext2D} context - canevas de la vue
  * @param {Array} path - résultat de pathAhead()
  * @param {Object|null} turn - résultat de nextTurn()
+ * @param {Number} [scale] - pixels du canevas par pixel affiché
+ * @param {Object} [names] - {current : rue parcourue, next : rue dans laquelle on tourne}
  */
-const drawGuidance = (context, path, turn) => {
+const drawGuidance = (context, path, turn, scale = 1, names = {}) => {
     const { width, height } = context.canvas;
     // champ horizontal de 90° : la focale vaut la demi-largeur
     const focal = width / 2;
@@ -107,10 +109,12 @@ const drawGuidance = (context, path, turn) => {
         const ahead = [tx / length, tz / length];
         // une grande flèche posée sur la chaussée, dans le bas de l'image
         const distance = focal * CAMERA_HEIGHT / (height * 0.36);
+        // en portrait (téléphone), la flèche est réduite pour ne pas barrer l'image
+        const size = Math.min(1, 1.1 * width / height);
         // point de la flèche : "along" vers l'avant, "across" vers la droite
         const at = (along, across) => {
-            const x = ahead[0] * along + ahead[1] * across;
-            const z = distance + ahead[1] * along - ahead[0] * across;
+            const x = (ahead[0] * along + ahead[1] * across) * size;
+            const z = distance + (ahead[1] * along - ahead[0] * across) * size;
             return project([x, Math.max(1, z)]);
         };
         context.beginPath();
@@ -126,29 +130,55 @@ const drawGuidance = (context, path, turn) => {
         context.stroke();
     }
 
-    if (turn) {
-        const text = `À ${turn.side} dans ${Math.max(10, Math.round(turn.distance / 10) * 10)} m`;
-        const unit = Math.min(20, Math.max(12, Math.round(height / 48)));
-        context.font = `600 ${unit}px sans-serif`;
-        context.textAlign = "left";
-        const icon = unit * 1.5;
-        const gap = unit * 0.5;
-        const box = icon + gap + context.measureText(text).width + unit * 1.6;
-        const left = (width - box) / 2;
-        context.fillStyle = "rgba(0, 0, 145, 0.9)";
+    const unit = Math.round(Math.max(12 * scale, Math.min(20, height / 48)));
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    const pill = (left, top, box, tall, color) => {
+        context.fillStyle = color;
         context.beginPath();
-        context.roundRect(left, height - unit * 3.2, box, unit * 2.4, unit * 1.2);
+        context.roundRect(left, top, box, tall, Math.min(tall / 2, unit * 1.2));
         context.fill();
         context.fillStyle = "#fff";
-        context.fillText(text, left + unit * 0.8 + icon + gap, height - unit * 1.65);
+    };
+
+    // la rue parcourue, sous la flèche
+    if (names.current) {
+        context.font = `600 ${unit}px sans-serif`;
+        const box = context.measureText(names.current).width + unit * 1.6;
+        // information : bleu sur blanc ; l'annonce de virage, elle, est en blanc sur bleu
+        pill((width - box) / 2, height - unit * 3.4, box, unit * 1.9, "rgba(255, 255, 255, 0.95)");
+        context.fillStyle = "#000091";
+        context.fillText(names.current, (width - box) / 2 + unit * 0.8, height - unit * 2.1);
+    }
+
+    // le virage à venir et la rue prise, au-dessus de la flèche
+    if (turn) {
+        const text = `À ${turn.side} dans ${Math.max(10, Math.round(turn.distance / 10) * 10)} m`;
+        const street = names.next && names.next !== names.current ? names.next : "";
+        const icon = unit * 1.8;
+        const gap = unit * 0.6;
+        context.font = `600 ${unit}px sans-serif`;
+        let widest = context.measureText(text).width;
+        context.font = `700 ${Math.round(unit * 1.15)}px sans-serif`;
+        widest = Math.max(widest, street ? context.measureText(street).width : 0);
+        const box = icon + gap + widest + unit * 1.8;
+        const tall = unit * (street ? 3.6 : 2.4);
+        const left = (width - box) / 2;
+        // le haut de la flèche est à environ 80 % de la hauteur
+        const top = height * 0.78 - tall;
+        pill(left, top, box, tall, "rgba(0, 0, 145, 0.9)");
+        const start = left + unit * 0.9 + icon + gap;
+        context.font = `600 ${unit}px sans-serif`;
+        context.fillText(text, start, top + unit * 1.55);
+        if (street) {
+            context.font = `700 ${Math.round(unit * 1.15)}px sans-serif`;
+            context.fillText(street, start, top + unit * 2.9);
+        }
         context.save();
-        context.translate(left + unit * 0.8, height - unit * 2 - icon / 2);
+        context.translate(left + unit * 0.9, top + (tall - icon) / 2);
         context.scale(icon / 24, icon / 24);
-        context.strokeStyle = "#fff";
-        context.lineWidth = 2.75;
-        context.lineCap = "round";
-        context.lineJoin = "round";
-        context.stroke(new Path2D(TURN_ICONS[turn.side]));
+        context.fillStyle = "#fff";
+        context.fill(new Path2D(TURN_ICONS[turn.side]));
         context.restore();
     }
 };

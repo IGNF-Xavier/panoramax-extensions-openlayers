@@ -73,3 +73,23 @@ test("la ligne est recomposée à partir des tronçons quand la géométrie glob
     const line = S.lineOf({ routeGeometry : null, routeInstructions : [part([[1, 1], [2, 2]]), part([[2, 2], [3, 3]])] });
     assert.deepStrictEqual(line, [[1, 1], [2, 2], [3, 3]]);
 });
+
+test("sans cap enregistré, la photo prend le sens de la marche, même vers le sud", () => {
+    const south = Array.from({ length : 21 }, (_, i) =>
+        photo(`n${i}`, 48.8618 - i * 0.00009, { sequence : "n", time : Date.parse("2026-01-01") + i * 5000 }));
+    const points = S.sample([LINE[1], LINE[0]]);
+    const frames = S.choose(points, S.candidates(points, south, "pedestrian", NOW));
+    assert.ok(frames.every((f) => f.photo && Math.abs(f.photo.heading - 180) < 1));
+});
+
+test("les instructions fusionnées par le widget Route ne sont pas parcourues deux fois", () => {
+    const part = (coordinates) => ({ geometry : { coordinates } });
+    const line = S.lineOf({ routeInstructions : [
+        part([[1, 1], [2, 2]]),
+        // fusion des deux suivantes, qui restent dans la liste
+        part([[2, 2], [3, 3], [4, 4], [5, 5]]), part([[3, 3], [4, 4]]), part([[4, 4], [5, 5]]),
+        // demi-tour : mêmes points en sens inverse, à conserver
+        part([[5, 5], [4, 4]])
+    ] });
+    assert.deepStrictEqual(line, [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [4, 4]]);
+});

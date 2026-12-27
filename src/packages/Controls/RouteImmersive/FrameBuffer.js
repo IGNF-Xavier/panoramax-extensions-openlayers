@@ -4,6 +4,8 @@
  * @private
  */
 
+import { tileWindow } from "./Tiles";
+
 const AHEAD = 18;          // images préparées en avance
 const BEHIND = 3;          // images conservées derrière
 const PARALLEL = 4;        // téléchargements simultanés
@@ -21,6 +23,7 @@ const FRAGMENT = `#version 300 es
     uniform sampler2D pano;
     uniform vec2 extent;                 // demi-largeur et demi-hauteur du plan image
     uniform float yaw, pitch, roll;
+    uniform vec4 crop;                   // partie du panorama présente dans la texture
     in vec2 screen;
     out vec4 color;
     const float PI = 3.141592653589793;
@@ -36,7 +39,8 @@ const FRAGMENT = `#version 300 es
         vec2 dx = dFdx(uv), dy = dFdy(uv);
         dx.x -= floor(dx.x + 0.5);
         dy.x -= floor(dy.x + 0.5);
-        color = textureGrad(pano, uv, dx, dy);
+        vec2 inside = vec2(fract(uv.x - crop.x), uv.y - crop.y);
+        color = textureGrad(pano, inside / crop.zw, dx / crop.zw, dy / crop.zw);
     }`;
 
 const rad = (d) => d * Math.PI / 180;
@@ -73,7 +77,7 @@ function createRenderer () {
 
     return {
         maxSize,
-        render (image, size, view) {
+        render (image, size, view, crop = [0, 0, 1, 1]) {
             [canvas.width, canvas.height] = size;
             gl.viewport(0, 0, size[0], size[1]);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
@@ -82,6 +86,7 @@ function createRenderer () {
             gl.uniform1f(u("yaw"), rad(view.yaw));
             gl.uniform1f(u("pitch"), rad(view.pitch));
             gl.uniform1f(u("roll"), rad(view.roll));
+            gl.uniform4f(u("crop"), ...crop);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             return canvas.transferToImageBitmap();
         }
@@ -97,22 +102,47 @@ function createBuffer (frames, metadata) {
     const images = new Map();      // indice -> image prête
     const pending = new Map();     // indice -> annulation
     const failed = new Set();
+    const stale = new Set();       // images à refaire à la nouvelle taille, montrées en attendant
     let center = 0;
     let parallel = PARALLEL;
     let size = [1280, 720];
     let closed = false;
 
-    async function load (index, signal) {
-        const { photo, point } = frames[index];
-        const meta = metadata.get(photo.id);
-        const response = await fetch(meta.url, { signal });
+    async function bitmap (url, signal, options) {
+        const response = await fetch(url, { signal });
         if (!response.ok) {
             throw new Error("image : HTTP " + response.status);
         }
-        const blob = await response.blob();
+        return createImageBitmap(await response.blob(), options);
+    }
+
+    /** Assemble les tuiles visibles d'un panorama HD et les projette. */
+    async function loadTiles (meta, view, signal) {
+        const grid = meta.tiles;
+        const part = tileWindow(grid, view, size, HFOV);
+        const sheet = new OffscreenCanvas(part.cols * grid.width, part.rows * grid.height);
+        const context = sheet.getContext("2d");
+        const jobs = [];
+        for (let c = 0; c < part.cols; c++) {
+            for (let r = 0; r < part.rows; r++) {
+                const url = grid.url.replace("{TileCol}", (part.col + c) % grid.cols).replace("{TileRow}", part.row + r);
+                jobs.push(bitmap(url, signal).then((tile) => {
+                    context.drawImage(tile, c * grid.width, r * grid.height);
+                    tile.close();
+                }));
+            }
+        }
+        await Promise.all(jobs);
+        return renderer.render(sheet, size, view,
+            [part.col / grid.cols, part.row / grid.rows, part.cols / grid.cols, part.rows / grid.rows]);
+    }
+
+    async function load (index, signal) {
+        const { photo, point } = frames[index];
+        const meta = metadata.get(photo.id);
         if (!photo.is360) {
             // photo classique : ramenée tout de suite à la taille d'affichage
-            const full = await createImageBitmap(blob);
+            const full = await bitmap(meta.url, signal);
             const scale = Math.min(1, Math.max(size[0] / full.width, size[1] / full.height) * ZOOM);
             if (scale === 1) {
                 return full;
@@ -127,11 +157,21 @@ function createBuffer (frames, metadata) {
             full.close();
             return small;
         }
+        const view = { yaw : (point.heading - photo.heading + 360) % 360, pitch : meta.pitch, roll : meta.roll };
+        if (meta.tiles) {
+            try {
+                return await loadTiles(meta, view, signal);
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    throw error;
+                }
+                // tuiles indisponibles : le panorama entier
+            }
+        }
         const resize = meta.width > renderer.maxSize ?
             { resizeWidth : renderer.maxSize, resizeQuality : "medium" } : {};
-        const source = await createImageBitmap(blob, resize);
-        const yaw = (point.heading - photo.heading + 360) % 360;
-        const image = renderer.render(source, size, { yaw, pitch : meta.pitch, roll : meta.roll });
+        const source = await bitmap(meta.url, signal, resize);
+        const image = renderer.render(source, size, view);
         source.close();
         return image;
     }
@@ -142,8 +182,13 @@ function createBuffer (frames, metadata) {
         if (closed) {
             return;
         }
-        for (let i = center; i <= Math.min(frames.length - 1, center + AHEAD) && pending.size < parallel; i++) {
-            if (!frames[i].photo || images.has(i) || pending.has(i) || failed.has(i)) {
+        // tant qu'il n'y a rien à montrer, la photo courante se charge seule : décoder plusieurs
+        // panoramas à la fois retarderait son affichage
+        const alone = !!frames[center].photo && !images.has(center) && !failed.has(center);
+        const limit = alone ? 1 : parallel;
+        const last = alone ? center : Math.min(frames.length - 1, center + AHEAD);
+        for (let i = center; i <= last && (pending.size < limit || (alone && i === center)); i++) {
+            if (!frames[i].photo || (images.has(i) && !stale.has(i)) || pending.has(i) || failed.has(i)) {
                 continue;
             }
             const abort = new AbortController();
@@ -152,7 +197,11 @@ function createBuffer (frames, metadata) {
                 if (closed || !wanted(i)) {
                     image.close();
                 } else {
+                    if (images.has(i)) {
+                        images.get(i).close();
+                    }
                     images.set(i, image);
+                    stale.delete(i);
                 }
             }).catch((error) => {
                 if (error.name !== "AbortError") {
@@ -160,7 +209,9 @@ function createBuffer (frames, metadata) {
                     failed.add(i);
                 }
             }).finally(() => {
-                pending.delete(i);
+                if (pending.get(i) === abort) {
+                    pending.delete(i);
+                }
                 fill();
             });
         }
@@ -169,6 +220,7 @@ function createBuffer (frames, metadata) {
     function clear () {
         images.forEach((image) => image.close());
         images.clear();
+        stale.clear();
         pending.forEach((abort) => abort.abort());
         failed.clear();
     }
@@ -189,15 +241,22 @@ function createBuffer (frames, metadata) {
                 if (!wanted(i)) {
                     image.close();
                     images.delete(i);
+                    stale.delete(i);
                 }
             });
             pending.forEach((abort, i) => wanted(i) || abort.abort());
             fill();
         },
         resize (next) {
-            if (next[0] !== size[0] || next[1] !== size[1]) {
+            // moins haut à largeur égale : les images préparées conviennent, draw() rogne le ciel
+            // (et quelques pixels de plus se rattrapent à l'affichage)
+            if (next[0] !== size[0] || next[1] > size[1] * 1.02) {
                 size = next;
-                clear();
+                // les images déjà là restent affichables : pas d'écran noir pendant qu'on les refait
+                images.forEach((image, i) => stale.add(i));
+                pending.forEach((abort) => abort.abort());
+                pending.clear();
+                failed.clear();
                 fill();
             }
         },
@@ -218,13 +277,17 @@ function createBuffer (frames, metadata) {
     };
 }
 
-/** Dessine une image en plein cadre, grossie autour du point de fuite. */
+/**
+ * Dessine une image en plein cadre, grossie autour du point de fuite. Trop haute pour le cadre, elle est
+ * calée en bas : c'est le ciel qu'on rogne, la route reste en place.
+ */
 function draw (context, image, zoom, alpha) {
     const { width, height } = context.canvas;
-    const scale = Math.max(width / image.width, height / image.height) * zoom;
+    const fit = Math.max(width / image.width, height / image.height);
+    const scale = fit * zoom;
     context.globalAlpha = alpha;
     context.drawImage(image,
-        (width - image.width * scale) / 2, (height - image.height * scale) / 2,
+        (width - image.width * scale) / 2, height - image.height * (fit + scale) / 2,
         image.width * scale, image.height * scale);
     context.globalAlpha = 1;
 }

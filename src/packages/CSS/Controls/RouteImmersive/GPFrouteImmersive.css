@@ -57,6 +57,7 @@
     display: none;
 }
 
+/* icônes Remix Icon, reprises de celles que distribue le DSFR (@gouvfr/dsfr) */
 .gpf-route-immersive__icon {
     flex: none;
     width: 1.1rem;
@@ -67,39 +68,35 @@
 }
 
 .gpf-route-immersive__icon--map {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M9%203L3%205.3V21l6-2.3%206%202.3%206-2.3V3l-6%202.3zM15%2018.9l-6-2.3V5.1l6%202.3z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M21.775%204.34a.5.5%200%200%201%20.225.418V19l-7%203-6-3-6.303%202.701a.5.5%200%200%201-.697-.46V7l3.129-1.341a6.993%206.993%200%200%200%201.921%206.29L12%2016.9l4.95-4.95a6.996%206.996%200%200%200%201.858-6.582l2.495-1.07a.5.5%200%200%201%20.472.042Zm-6.24-.876a5%205%200%200%201%20.001%207.071v.001L12%2014.07l-3.536-3.535a5%205%200%200%201%207.071-7.07Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--play {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M8%205v14l11-7z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%227%206.7%2011%2011%22%3E%3Cpath%20d%3D%22M10.622%208.415a.4.4%200%200%200-.622.332v6.506a.4.4%200%200%200%20.622.332l4.879-3.252a.4.4%200%200%200%200-.666l-4.88-3.252h.001Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--previous {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6%206h2v12H6zM19%206v12l-9-6z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%207H18V9H6V7ZM12%2011L6%2017H18L12%2011Z%22%20transform%3D%22rotate%28-90%2012%2012%29%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--next {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%206h2v12h-2zM5%206v12l9-6z%27/%3E%3C/svg%3E");
-}
-
-.gpf-route-immersive__icon--look {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%205C6.5%205%202.7%209.1%201.5%2012%202.7%2014.9%206.5%2019%2012%2019s9.3-4.1%2010.5-7C21.3%209.1%2017.5%205%2012%205zm0%2011a4%204%200%20110-8%204%204%200%20010%208z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M18%2017H6V15H18V17ZM12%2013L18%207H6L12%2013Z%22%20transform%3D%22rotate%28-90%2012%2012%29%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--export {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M11%203h2v9.2l3.3-3.3%201.4%201.4L12%2016l-5.7-5.7%201.4-1.4%203.3%203.3zM4%2019h16v2H4z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2019h18v2H3v-2ZM13%209h7l-8%208-8-8h7V1h2v8Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--street {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%202a3%203%200%20110%206%203%203%200%20010-6zM9%209h6a2%202%200%20012%202v5h-2v6h-2v-5h-2v5H9v-6H7v-5a2%202%200%20012-2z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2022a8%208%200%201%201%2016%200H4Zm8-9c-3.315%200-6-2.685-6-6s2.685-6%206-6%206%202.685%206%206-2.685%206-6%206Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__icon--map {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M9%203L3%205.3V21l6-2.3%206%202.3%206-2.3V3l-6%202.3zM15%2018.9l-6-2.3V5.1l6%202.3z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M21.775%204.34a.5.5%200%200%201%20.225.418V19l-7%203-6-3-6.303%202.701a.5.5%200%200%201-.697-.46V7l3.129-1.341a6.993%206.993%200%200%200%201.921%206.29L12%2016.9l4.95-4.95a6.996%206.996%200%200%200%201.858-6.582l2.495-1.07a.5.5%200%200%201%20.472.042Zm-6.24-.876a5%205%200%200%201%20.001%207.071v.001L12%2014.07l-3.536-3.535a5%205%200%200%201%207.071-7.07Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .is-playing .gpf-route-immersive__icon--play {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M7%205h3.5v14H7zM13.5%205H17v14h-3.5z%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%226%206%2012%2012%22%3E%3Cpath%20d%3D%22M15%209h-2v6h2V9Zm-4%200H9v6h2V9Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 /* fenêtre détachée des bords de la carte */
@@ -118,6 +115,8 @@
 .gpf-route-immersive__overlay.is-open {
     visibility: visible;
     opacity: 1;
+    /* visible sans délai : la vue doit pouvoir prendre le focus dès l'ouverture */
+    transition: opacity 0.35s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -267,11 +266,11 @@
 }
 
 .gpf-route-immersive__turn--droite {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%2021v-9a4%204%200%200%201%204-4h8M15%204l4%204-4%204%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5.00013%2010.0003L5%2019.0002H7L7.0001%2012.0003L17.1719%2012.0002L13.2222%2015.95L14.6364%2017.3642L21.0003%2011.0002L14.6364%204.63623L13.2222%206.05044L17.1719%2010.0002L5.00013%2010.0003Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive__turn--gauche {
-    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M17%2021v-9a4%204%200%200%200-4-4H5M9%204L5%208l4%204%27/%3E%3C/svg%3E");
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19.0002%2010.0001L19.0004%2019H17.0004L17.0003%2012.0001L6.82845%2012L10.7782%2015.9497L9.36396%2017.364L3%2011L9.36396%204.63599L10.7782%206.05021L6.8284%209.99996L19.0002%2010.0001Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .gpf-route-immersive .gpf-route-immersive__turn:hover,
@@ -468,4 +467,348 @@
         grid-column: 1 / -1;
         justify-content: center;
     }
+}
+
+.gpf-route-immersive__icon--share {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M13.5759%2017.2714L8.46576%2014.484C7.83312%2015.112%206.96187%2015.5%206%2015.5C4.067%2015.5%202.5%2013.933%202.5%2012C2.5%2010.067%204.067%208.5%206%208.5C6.96181%208.5%207.83301%208.88796%208.46564%209.51593L13.5759%206.72855C13.5262%206.49354%2013.5%206.24983%2013.5%206C13.5%204.067%2015.067%202.5%2017%202.5C18.933%202.5%2020.5%204.067%2020.5%206C20.5%207.933%2018.933%209.5%2017%209.5C16.0381%209.5%2015.1669%209.11201%2014.5343%208.48399L9.42404%2011.2713C9.47382%2011.5064%209.5%2011.7501%209.5%2012C9.5%2012.2498%209.47383%2012.4935%209.42408%2012.7285L14.5343%2015.516C15.167%2014.888%2016.0382%2014.5%2017%2014.5C18.933%2014.5%2020.5%2016.067%2020.5%2018C20.5%2019.933%2018.933%2021.5%2017%2021.5C15.067%2021.5%2013.5%2019.933%2013.5%2018C13.5%2017.7502%2013.5262%2017.5064%2013.5759%2017.2714Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* couverture photo et partage, dans le panneau sous la bascule */
+.gpf-route-immersive__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+}
+
+.gpf-route-immersive__summary-text {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.gpf-route-immersive__summary [hidden] {
+    display: none !important;
+}
+
+/* tronçons sans photo, sous la barre */
+.gpf-route-immersive__gaps {
+    position: relative;
+    height: 0.3rem;
+    margin: 0.15rem 0.5rem 0;
+    background: #8884;
+}
+
+.gpf-route-immersive__gaps > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(90deg, #b34000 0 4px, #b3400055 4px 7px);
+}
+
+.gpf-route-immersive__profile {
+    margin: 0.25rem 0.5rem 0;
+}
+
+.gpf-route-immersive__profile-chart {
+    position: relative;
+}
+
+.gpf-route-immersive__profile svg {
+    display: block;
+    width: 100%;
+    height: 4.5rem;
+    border-bottom: 1px solid #8886;
+}
+
+/* altitudes du haut et du bas de l'échelle, posées sur le graphique */
+.gpf-route-immersive__profile-scale {
+    position: absolute;
+    left: 0;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    opacity: 0.75;
+}
+
+.gpf-route-immersive__profile-scale--low {
+    bottom: 0.1rem;
+}
+
+.gpf-route-immersive__profile path {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    fill-opacity: 0.18;
+    stroke-opacity: 0.6;
+}
+
+.gpf-route-immersive__profile line {
+    stroke: #e1000f;
+    stroke-width: 2;
+}
+
+.gpf-route-immersive__profile-text {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    opacity: 0.75;
+}
+
+/* balayage sur l'image : le navigateur ne fait pas défiler la page à sa place */
+.gpf-route-immersive canvas.gpf-route-immersive__screen {
+    touch-action: none;
+}
+
+.gpf-route-immersive__stage:focus {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gpf-route-immersive__spinner {
+        animation: none;
+    }
+}
+
+/* largeur moyenne : 360° et partage réduits à leur icône pour tenir sur une ligne */
+@container (min-width: 48rem) and (max-width: 66rem) {
+    /* la liste des vitesses se comprend sans son intitulé, qui reste lu par les lecteurs d'écran */
+    .gpf-route-immersive .gpf-route-immersive__speed {
+        gap: 0;
+        font-size: 0;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__speed select {
+        font-size: 0.875rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__actions button > span:not(.gpf-route-immersive__icon) {
+        display: none;
+    }
+}
+
+/* téléphone : grosses commandes, réglages réduits à leur icône, mini-carte plus petite */
+@container (max-width: 36rem) {
+    .gpf-route-immersive .gpf-route-immersive__toolbar {
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__group button {
+        width: 2.75rem;
+        min-width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+        padding: 0;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__group .gpf-route-immersive__icon {
+        width: 1.35rem;
+        height: 1.35rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__actions button > span:not(.gpf-route-immersive__icon),
+    .gpf-route-immersive .gpf-route-immersive__tools [id*="Export"] > span:not(.gpf-route-immersive__icon) {
+        display: none;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__speed {
+        font-size: 0;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__speed select {
+        height: 2.75rem;
+        font-size: 0.875rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__turn {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__dock {
+        right: 0.5rem;
+        bottom: 0.5rem;
+        width: min(12rem, 46%);
+    }
+
+    .gpf-route-immersive__profile-text {
+        display: none;
+    }
+
+    .gpf-route-immersive__profile svg {
+        height: 3rem;
+    }
+}
+
+/* photos manquantes : un avertissement, en orange */
+.gpf-route-immersive__summary-text.is-warning {
+    padding-left: 0.5rem;
+    border-left: 0.25rem solid #b34000;
+    color: #b34000;
+}
+
+/* titre du profil : un chevron indique s'il est déplié. Couleurs et états viennent du thème. */
+.gpf-route-immersive .gpf-route-immersive__profile-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    height: auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+.gpf-route-immersive__profile-toggle::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+}
+
+.gpf-route-immersive__profile-toggle[aria-expanded="true"]::before {
+    transform: rotate(45deg);
+}
+
+.gpf-route-immersive__profile-toggle .gpf-route-immersive__profile-text {
+    font-weight: 400;
+}
+
+/* disposition resserrée : export et profil à gauche, lecture au centre, réglages à droite */
+.gpf-route-immersive .gpf-route-immersive__toolbar {
+    row-gap: 0.25rem;
+    padding: 0.25rem 0.75rem 0.5rem;
+}
+
+.gpf-route-immersive__toolbar > .gpf-route-immersive__tools.gpf-route-immersive__group {
+    grid-column: 1;
+    justify-content: flex-start;
+}
+
+.gpf-route-immersive__turns {
+    height: 1.3rem;
+}
+
+.gpf-route-immersive .gpf-route-immersive__turn {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.gpf-route-immersive .gpf-route-immersive__turn::after {
+    inset: 0.15rem;
+}
+
+.gpf-route-immersive .gpf-route-immersive__turn::before {
+    height: 0.2rem;
+}
+
+.gpf-route-immersive__profile svg {
+    height: 3rem;
+}
+
+.gpf-route-immersive__profile-chart .gpf-route-immersive__profile-text {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.gpf-route-immersive__header {
+    min-height: 0;
+    padding: 0.4rem 0.75rem;
+}
+
+.gpf-route-immersive__heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+@container (max-width: 48rem) {
+    .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__tools {
+        grid-column: 1;
+    }
+
+    .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__actions {
+        grid-column: 2 / -1;
+        justify-content: flex-end;
+    }
+
+    .gpf-route-immersive__toolbar > .gpf-route-immersive__group:not(.gpf-route-immersive__tools):not(.gpf-route-immersive__actions) {
+        order: -1;
+    }
+
+    .gpf-route-immersive__profile-chart .gpf-route-immersive__profile-text {
+        display: none;
+    }
+}
+
+/* repères de direction : assez grands pour être lus et visés */
+.gpf-route-immersive__turns {
+    height: 1.9rem;
+}
+
+.gpf-route-immersive .gpf-route-immersive__turn {
+    width: 1.6rem;
+    height: 1.6rem;
+}
+
+.gpf-route-immersive .gpf-route-immersive__turn::after {
+    inset: 0.2rem;
+}
+
+@container (max-width: 36rem) {
+    .gpf-route-immersive .gpf-route-immersive__turn {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+}
+
+/* téléphone : bascule en haut pour dégager la flèche et la rue ; une rangée de lecture, une de réglages */
+@container (max-width: 36rem) {
+    .gpf-route-immersive__toolbar > .gpf-route-immersive__timeline {
+        order: -2;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__dock {
+        top: 0.5rem;
+        right: 0.5rem;
+        bottom: auto;
+        width: min(9rem, 40%);
+    }
+
+    .gpf-route-immersive__dock .gpf-route-immersive__button > span:not(.gpf-route-immersive__icon) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .gpf-route-immersive__heading {
+        display: flex;
+    }
+
+    .gpf-route-immersive__title {
+        display: none;
+    }
+
+    .gpf-route-immersive__toolbar > .gpf-route-immersive__group {
+        flex-wrap: nowrap;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__profile-toggle {
+        flex-wrap: nowrap;
+    }
+}
+
+.gpf-route-immersive__profile-toggle::before {
+    flex: none;
+}
+
+.gpf-route-immersive__loading[hidden] {
+    display: none;
 }

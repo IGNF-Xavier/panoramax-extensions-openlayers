@@ -5,12 +5,13 @@
  */
 import { createBuffer } from "./FrameBuffer";
 import { paintFrame } from "./Painter";
+import { slowdown } from "./Trip";
 
 const SIZE = [1280, 720];
 const START_BUFFER = 6; // images prêtes avant de (re)partir
 
 /**
- * @param {Object} options - {points, frames, metadata, speed, onProgress(percent, seconds, paused), onDone(blob)}
+ * @param {Object} options - {points, frames, metadata, names, turns, speed, onProgress(percent, seconds, paused), onDone(blob)}
  * @returns {Object} {cancel()}
  */
 function exportVideo (options) {
@@ -18,7 +19,7 @@ function exportVideo (options) {
     const type = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm"]
         .find((candidate) => window.MediaRecorder.isTypeSupported(candidate));
     const buffer = createBuffer(frames, options.metadata);
-    const trip = { points : options.points, frames, metadata : options.metadata, buffer };
+    const trip = { points : options.points, frames, metadata : options.metadata, names : options.names, buffer };
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = SIZE;
     const context = canvas.getContext("2d");
@@ -66,7 +67,8 @@ function exportVideo (options) {
         }
         const frame = frames[current];
         const next = frames[current + 1];
-        ratio += elapsed * speed / Math.max(10, next ? next.point.at - frame.point.at : 10);
+        const span = Math.max(10, next ? next.point.at - frame.point.at : 10);
+        ratio += elapsed * speed * slowdown(options.turns, frame.point.at + span * ratio) / span;
         if (ratio >= 1) {
             if (!next) {
                 stop(true);

@@ -6,7 +6,7 @@
 /* lecture : le bouton principal, rond */
 .gpf-route-immersive [id^="GProuteImmersivePlay"].gpf-btn {
     width: 2.75rem;
-    height: 2.75rem;
+    height: 2.5rem;
     padding: 0;
     background: #366291;
     color: #fff;
@@ -16,7 +16,8 @@
     background: #274a70;
 }
 
-.gpf-route-immersive .gpf-route-immersive__actions .gpf-btn {
+.gpf-route-immersive .gpf-route-immersive__actions .gpf-btn,
+.gpf-route-immersive .gpf-route-immersive__tools .gpf-btn {
     border: 1px solid #c3d0de;
 }
 
@@ -28,8 +29,8 @@
 /* boutons de la barre de commandes */
 .gpf-route-immersive .gpf-route-immersive__toolbar .gpf-btn {
     width: auto;
-    min-width: 2.25rem;
-    height: 2.25rem;
+    min-width: 2.5rem;
+    height: 2.75rem;
     margin: 0;
     padding: 0 0.85rem;
     border: 0;
@@ -59,7 +60,8 @@
     color: #fff;
 }
 
-.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .gpf-btn {
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .gpf-btn,
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools .gpf-btn {
     border: 1px solid #c3d0de;
 }
 
@@ -126,7 +128,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    height: 3.25rem;
+    height: 2.75rem;
     margin: 0;
     padding: 0 0.75rem;
 }
@@ -555,4 +557,18 @@
 
 .gpf-route-immersive .gpf-route-immersive__export .gpf-btn:hover {
     background: #ffffff26;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+/* « Profil » porte un intitulé : pastille à sa largeur, même sur téléphone */
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools .gpf-route-immersive__profile-toggle.gpf-btn {
+    width: auto;
+    min-width: max-content;
+    padding: 0 0.75rem;
+    border-radius: 2rem;
+    white-space: nowrap;
 }
