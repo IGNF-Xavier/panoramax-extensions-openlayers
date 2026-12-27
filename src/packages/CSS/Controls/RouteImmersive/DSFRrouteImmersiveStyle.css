@@ -1,21 +1,77 @@
-/* Widget RouteImmersive : thème DSFR. */
-.gpf-route-immersive__overlay,
-.gpf-route-immersive__message {
-    background: var(--background-overlap-grey);
+/* Widget RouteImmersive : thème DSFR.
+   Texte : 0.875rem (MD sm) partout, 0.75rem pour les mentions. Espacements sur la grille de 0.25rem.
+   Commandes : 2rem de haut (taille sm). Angles droits. */
+
+/* cette feuille est chargée avant les styles communs : la classe doublée lui donne la priorité */
+.GPwidget.gpf-route-immersive .gpf-route-immersive__overlay {
+    inset: 0.625rem;
+    border: 1px solid var(--border-default-grey);
+    border-radius: 0;
+    background: var(--background-default-grey);
     color: var(--text-default-grey);
     box-shadow: var(--overlap-shadow);
 }
 
-.gpf-route-immersive__overlay {
-    border-radius: 0.5rem;
+.GPwidget.gpf-route-immersive .gpf-route-immersive__header {
+    min-height: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-default-grey);
 }
 
-.gpf-route-immersive__title {
+.GPwidget.gpf-route-immersive .gpf-route-immersive__title {
     color: var(--text-title-grey);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5rem;
 }
 
-.gpf-route-immersive__button.fr-btn {
+.GPwidget.gpf-route-immersive .gpf-route-immersive__info {
+    color: var(--text-mention-grey);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+}
+
+/* barre de commandes : mêmes marges latérales que l'en-tête */
+.GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar {
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem 1rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__group {
+    gap: 0.5rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .fr-btn {
     justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 0.75rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__group:not(.gpf-route-immersive__actions) .fr-btn {
+    width: 2rem;
+    padding: 0;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__speed {
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__speed select.fr-select {
+    height: 2rem;
+    min-height: 2rem;
+    padding: 0 2rem 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 2rem;
 }
 
 .gpf-route-immersive .fr-btn--tertiary[aria-pressed="true"] {
@@ -26,18 +82,32 @@
     accent-color: var(--background-action-high-blue-france);
 }
 
-.gpf-route-immersive__switch {
-    background: var(--background-contrast-grey);
+.gpf-route-immersive__turns {
+    --turn-color: var(--background-action-high-blue-france);
 }
 
-.gpf-route-immersive__switch .fr-btn {
+/* bascule : deux segments jointifs, dans le panneau comme sur l'image */
+.gpf-route--immersive .gpf-route-immersive__switch.gpf-route-immersive__switch,
+.gpf-route-immersive__dock .gpf-route-immersive__switch.gpf-route-immersive__switch {
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--border-action-high-blue-france);
+    border-radius: 0;
+    background: var(--background-default-grey);
+}
+
+.gpf-route--immersive .gpf-route-immersive__switch.gpf-route-immersive__switch {
+    margin: 0.75rem 0;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .fr-btn {
     justify-content: center;
     width: 100%;
-}
-
-.gpf-route-immersive__switch.gpf-route-immersive__switch .fr-btn[aria-pressed="true"] {
-    background-color: var(--background-overlap-grey);
-    box-shadow: var(--raised-shadow);
+    min-height: 2rem;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
 }
 
 .gpf-route-immersive__switch.gpf-route-immersive__switch .fr-btn[aria-pressed="true"] {
@@ -45,15 +115,157 @@
     color: var(--text-inverted-blue-france);
 }
 
-.gpf-route-immersive__export {
-    --track: var(--background-contrast-grey);
-    --value: var(--background-action-high-blue-france);
-    border-left: 0.5rem solid var(--background-action-high-blue-france);
+.gpf-route-immersive__switch .gpf-route-immersive__icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__dock {
+    right: 1rem;
+    bottom: 1rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__minimap {
+    border-radius: 0;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__message,
+.GPwidget.gpf-route-immersive .gpf-route-immersive__loading {
+    border-radius: 0;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+}
+
+.gpf-route-immersive__message {
     background: var(--background-overlap-grey);
     color: var(--text-default-grey);
     box-shadow: var(--overlap-shadow);
 }
 
-.gpf-route-immersive__turns {
-    --turn-color: var(--background-action-high-blue-france);
+/* bandeau d'export */
+.GPwidget.gpf-route-immersive .gpf-route-immersive__export {
+    --track: var(--background-contrast-grey);
+    --value: var(--background-action-high-blue-france);
+    right: 0.625rem;
+    bottom: 0.625rem;
+    left: 0.625rem;
+    min-height: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-default-grey);
+    border-left: 0.25rem solid var(--border-action-high-blue-france);
+    border-radius: 0;
+    background: var(--background-overlap-grey);
+    color: var(--text-default-grey);
+    box-shadow: var(--overlap-shadow);
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__export > .gpf-route-immersive__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__export-text {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__export-progress {
+    height: 0.5rem;
+    border-radius: 0;
+}
+
+.GPwidget.gpf-route-immersive .gpf-route-immersive__export-percent {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+/* panneau d'itinéraire : à 0.5rem du bouton, à la même hauteur */
+.gpf-route--immersive dialog[id^="GProutePanel-"] {
+    top: 2px !important;
+    right: 50px !important;
+    border-radius: 0;
+}
+
+.gpf-route--immersive .gpf-panel__header {
+    align-items: center;
+    padding: 0.5rem 0.5rem 0.5rem 1rem !important;
+}
+
+.gpf-route--immersive .gpf-panel__title {
+    color: var(--text-title-grey);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+}
+
+.gpf-route--immersive .gpf-panel__body {
+    padding: 0;
+}
+
+.gpf-route--immersive div[id^="GProuteResultsPanel-"] {
+    padding: 0.75rem 1rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+}
+
+/* départ et arrivée en deux colonnes alignées */
+.gpf-route--immersive div.GProuteResultsStages.fr-my-1w {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: 0.5rem;
+    margin: 0 0 0.25rem !important;
+}
+
+.gpf-route--immersive .GProuteResultStageLabel {
+    color: var(--text-mention-grey);
+    font-weight: 400;
+}
+
+/* distance et durée côte à côte, bouton « nouveau calcul » sur la même ligne */
+.gpf-route--immersive div[id^="GProuteResults-"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border-default-grey);
+    border-bottom: 1px solid var(--border-default-grey);
+}
+
+.gpf-route--immersive div[id^="GProuteResultsValues-"] {
+    display: flex;
+    gap: 2rem;
+}
+
+.gpf-route--immersive label.GProuteResultsValueLabel {
+    display: block;
+    color: var(--text-mention-grey);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+}
+
+.gpf-route--immersive div[id^="GProuteResultsValueDist-"],
+.gpf-route--immersive div[id^="GProuteResultsValueTime-"] {
+    color: var(--text-title-grey);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+.gpf-route--immersive button[id^="GProuteResultsNew-"] {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+.gpf-route--immersive .GProuteResultsShowDetailsDiv.fr-checkbox-group {
+    margin: 0.75rem 0 0 !important;
+}
+
+.gpf-route--immersive .GProuteResultsShowDetailsDiv .fr-label {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
 }
