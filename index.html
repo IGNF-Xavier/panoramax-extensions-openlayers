@@ -51,7 +51,7 @@
 <h1>Itinéraire immersif avec Panoramax</h1>
 <p><code>RouteImmersive</code> est un widget pour les <a href="https://github.com/IGNF/geopf-extensions-openlayers">extensions OpenLayers de la Géoplateforme (geopf-extensions-openlayers)</a>.
 Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, comme une vidéo, et permet de l’exporter.</p>
-<p><img src="assets/img/vue-immersive-profil.jpg" alt="La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage et le profil altimétrique"></p>
+<p><img src="assets/img/vue-immersive-gpx.jpg" alt="La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage et le profil altimétrique"></p>
 <blockquote><p>Version expérimentale, basée sur le commit 8e3e8dfb0 de geopf-extensions-openlayers.</p></blockquote>
 <h2 id="par-ou-commencer">Par où commencer</h2>
 <div class="cartes">
@@ -72,7 +72,8 @@ Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, com
 <li>« Partager » copie un lien vers cet endroit du trajet.</li>
 <li>Au-dessus de la barre de défilement, un repère à chaque changement de direction : le survol donne le sens et la distance, le clic y conduit.</li>
 <li>« 360° », ou un clic sur le tracé de la mini-carte, pour regarder autour de soi.</li>
-<li>« Exporter » génère la vidéo en arrière-plan : un bandeau en bas de la carte indique l’avancement et permet d’annuler. La page reste utilisable tant que l’onglet reste affiché, et le navigateur demande confirmation avant de la fermer.</li></ul>
+<li>« GPX » télécharge l’itinéraire, avec ses altitudes, depuis la carte comme depuis la vue immersive.</li>
+<li>« Vidéo » génère la vidéo en arrière-plan : un bandeau en bas de la carte indique l’avancement et permet d’annuler. La page reste utilisable tant que l’onglet reste affiché, et le navigateur demande confirmation avant de la fermer.</li></ul>
 <h2 id="code">Code</h2>
 <pre><code>const route = new ol.control.Route({ position : &quot;top-right&quot;, prettifyCompute : true });
 map.addControl(route);
@@ -81,7 +82,7 @@ map.addControl(new ol.control.RouteImmersive({
     route : route
 }));</code></pre>
 <h2 id="options">Options</h2>
-<table><thead><tr><th>Option</th><th>Rôle</th><th>Défaut</th></tr></thead><tbody><tr><th scope="row"><code>route</code></th><td>widget <code>ol.control.Route</code> (obligatoire)</td><td>—</td></tr><tr><th scope="row"><code>endpoint</code></th><td>API Panoramax</td><td><code>https://api.panoramax.xyz/api</code></td></tr><tr><th scope="row"><code>speed</code></th><td>vitesse de lecture en m/s : 10, 16 ou 35</td><td>16</td></tr><tr><th scope="row"><code>videoExport</code></th><td>propose l’export vidéo</td><td><code>true</code></td></tr><tr><th scope="row"><code>share</code></th><td>lien de partage dans la partie de l’adresse après « # », relu à l’ouverture</td><td><code>true</code></td></tr></tbody></table>
+<table><thead><tr><th>Option</th><th>Rôle</th><th>Défaut</th></tr></thead><tbody><tr><th scope="row"><code>route</code></th><td>widget <code>ol.control.Route</code> (obligatoire)</td><td>—</td></tr><tr><th scope="row"><code>endpoint</code></th><td>API Panoramax</td><td><code>https://api.panoramax.xyz/api</code></td></tr><tr><th scope="row"><code>speed</code></th><td>vitesse de lecture en m/s : 10, 16 ou 35</td><td>16</td></tr><tr><th scope="row"><code>videoExport</code></th><td>propose l’export vidéo</td><td><code>true</code></td></tr><tr><th scope="row"><code>gpx</code></th><td>propose le téléchargement de l’itinéraire au format GPX</td><td><code>true</code></td></tr><tr><th scope="row"><code>share</code></th><td>lien de partage dans la partie de l’adresse après « # », relu à l’ouverture</td><td><code>true</code></td></tr></tbody></table>
 <p>Méthodes : <code>open()</code>, <code>close()</code>. Événements : <code>routeimmersive:open</code>, <code>routeimmersive:close</code>, <code>routeimmersive:export</code> (la vidéo dans <code>content</code>).</p>
 <p>Le bouton « 360° » n’apparaît que si la visionneuse <code>@panoramax/web-viewer</code> est chargée dans la page.</p>
 <h2 id="integrer">Intégrer dans geopf-extensions-openlayers</h2>
