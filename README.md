@@ -5,7 +5,7 @@
 elle permet de le parcourir en photos de rue [Panoramax](https://panoramax.fr), comme une vidéo,
 pour reconnaître les lieux avant de s'y rendre.
 
-![La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage et le profil altimétrique](https://ignf-xavier.github.io/panoramax-extensions-openlayers/assets/img/vue-immersive.jpg)
+![La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage et le profil altimétrique](https://ignf-xavier.github.io/panoramax-extensions-openlayers/assets/img/vue-immersive-profil.jpg)
 
 **[Documentation, démonstrations Classic et DSFR, guide d'intégration](https://ignf-xavier.github.io/panoramax-extensions-openlayers/)**
 
