@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Itinéraire immersif avec Panoramax</title>
 <link rel="stylesheet" href="assets/css/site.css">
+<style>
+.content table.choix { display: table; width: 100%; table-layout: fixed; }
+.choix th:first-child { width: 22%; }
+.choix th:nth-child(2) { width: 40%; }
+.content .choix tbody th { background: none; color: var(--bleu); }
+@media (max-width: 600px) {
+  .choix thead { display: none; }
+  .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
+}
+.demo .side { flex-basis: 220px; }
+.demo .content { flex: 1; max-width: none; padding: 12px 20px; }
+.demo .content h1 { font-size: 1.5rem; margin: 0; }
+.demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
+.demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
+.demo .content footer, .demo .pager { display: none; }
+@media (max-width: 900px) { .demo .side { flex-basis: auto; } }
+</style>
 </head>
 <body>
 <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
@@ -16,9 +33,9 @@
 <div class="shell">
   <nav class="side" aria-label="Navigation">
     <div class="group">Démarrer</div>
-    <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo/classic.html">Démo Classic</a></li><li><a href="demo/dsfr.html">Démo DSFR</a></li></ul>
+    <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo-classic.html">Démo Classic</a></li><li><a href="demo-dsfr.html">Démo DSFR</a></li></ul>
     <div class="group">Documentation</div>
-    <ul><li><a href="conception.html">Choix de conception</a></li></ul>
+    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
   </nav>
   <main class="content">
 <h1>Itinéraire immersif avec Panoramax</h1>
@@ -28,10 +45,10 @@ Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, com
 <blockquote><p>Version expérimentale, basée sur le commit 8e3e8dfb0 de geopf-extensions-openlayers.</p></blockquote>
 <h2 id="par-ou-commencer">Par où commencer</h2>
 <div class="cartes">
-<a href="demo/classic.html"><strong>Essayer en mode Classic</strong><span>Calculer un itinéraire et le parcourir en photos.</span></a>
-<a href="demo/dsfr.html"><strong>Essayer en mode DSFR</strong><span>La même démo, avec le thème du système de design de l’État.</span></a>
+<a href="demo-classic.html"><strong>Essayer en mode Classic</strong><span>Calculer un itinéraire et le parcourir en photos.</span></a>
+<a href="demo-dsfr.html"><strong>Essayer en mode DSFR</strong><span>La même démo, avec le thème du système de design de l’État.</span></a>
 <a href="conception.html"><strong>Comprendre les choix</strong><span>Ce qui a été décidé, pourquoi, et les limites connues.</span></a>
-<a href="#integrer"><strong>Intégrer le widget</strong><span>Le code à écrire, les options, les sources.</span></a>
+<a href="integration.html"><strong>Intégrer dans son site</strong><span>Le code à écrire, les options, les sources.</span></a>
 </div>
 <h2 id="utiliser">Utiliser la démo</h2>
 <ol><li>Ouvrir le calcul d’itinéraire, saisir un départ et une arrivée, lancer le calcul.</li>

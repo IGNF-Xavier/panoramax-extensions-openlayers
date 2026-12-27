@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intégrer dans son site – Itinéraire immersif</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.content table.choix { display: table; width: 100%; table-layout: fixed; }
+.choix th:first-child { width: 22%; }
+.choix th:nth-child(2) { width: 40%; }
+.content .choix tbody th { background: none; color: var(--bleu); }
+@media (max-width: 600px) {
+  .choix thead { display: none; }
+  .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
+}
+.demo .side { flex-basis: 220px; }
+.demo .content { flex: 1; max-width: none; padding: 12px 20px; }
+.demo .content h1 { font-size: 1.5rem; margin: 0; }
+.demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
+.demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
+.demo .content footer, .demo .pager { display: none; }
+@media (max-width: 900px) { .demo .side { flex-basis: auto; } }
+</style>
+</head>
+<body>
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
+<header class="topbar">
+  <label for="menu-toggle" class="burger">☰</label>
+  <a class="brand" href="index.html">🗺️ Itinéraire immersif</a>
+  <a class="gh" href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">GitHub</a>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Navigation">
+    <div class="group">Démarrer</div>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="demo-classic.html">Démo Classic</a></li><li><a href="demo-dsfr.html">Démo DSFR</a></li></ul>
+    <div class="group">Documentation</div>
+    <ul><li><a href="integration.html" class="current" aria-current="page">Intégrer dans son site</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
+  </nav>
+  <main class="content">
+<h1>Intégrer dans son site</h1>
+<p>Le widget ne fait pas partie des extensions officielles de la Géoplateforme : on l’ajoute soi-même. Deux façons, selon le site.</p>
+<h2 id="fichiers">Sans compiler : copier les fichiers</h2>
+<h3 id="etape-1">1. Télécharger les modules</h3>
+<p>Les enregistrer dans un dossier <code>dist/</code> à côté de la page. Les prendre tous ici : ils ont été compilés ensemble.</p>
+<ul><li><a href="dist/Classic.css" download><code>Classic.css</code></a></li><li><a href="dist/GpfExtOlRoute.css" download><code>GpfExtOlRoute.css</code></a></li><li><a href="dist/GpfExtOlRoute.js" download><code>GpfExtOlRoute.js</code></a></li><li><a href="dist/GpfExtOlRouteImmersive.css" download><code>GpfExtOlRouteImmersive.css</code></a></li><li><a href="dist/GpfExtOlRouteImmersive.js" download><code>GpfExtOlRouteImmersive.js</code></a></li><li><a href="dist/GpfExtOlLayers.js" download><code>GpfExtOlLayers.js</code></a></li></ul>
+<h3 id="etape-2">2. Créer la page</h3>
+<p>Cette page complète suffit (<a href="exemple.html">la voir fonctionner</a>) :</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Itinéraire immersif&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/ol@10.8.0/ol.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/ol@10.8.0/dist/ol.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/geoportal-access-lib@4.0.1/dist/GpServices.js&quot;&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;dist/Classic.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;dist/GpfExtOlRoute.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;dist/GpfExtOlRouteImmersive.css&quot;&gt;
+&lt;script src=&quot;dist/GpfExtOlRoute.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;dist/GpfExtOlRouteImmersive.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;dist/GpfExtOlLayers.js&quot;&gt;&lt;/script&gt;
+&lt;style&gt;
+body { margin: 0; }
+#map { width: 100vw; height: 100vh; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;map&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+Gp.Services.getConfig({
+    customConfigFile : &quot;https://raw.githubusercontent.com/IGNF/geoportal-configuration/dist/dist/fullConfig.json&quot;,
+    callbackSuffix : &quot;&quot;,
+    onSuccess : function () {
+        var map = new ol.Map({
+            target : &quot;map&quot;,
+            view : new ol.View({ center : [263000, 6251000], zoom : 14 })
+        });
+        map.addLayer(new ol.layer.Tile({
+            source : new ol.source.GeoportalWMTS({ layer : &quot;GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&quot; })
+        }));
+        var route = new ol.control.Route({ position : &quot;top-right&quot;, prettifyCompute : true });
+        map.addControl(route);
+        map.addControl(new ol.control.RouteImmersive({ route : route }));
+    }
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="etape-3">3. La servir</h3>
+<p>Ouvrir la page par un serveur web, pas en double-cliquant dessus. Pour essayer en local :</p>
+<pre><code>python -m http.server 8000</code></pre>
+<p>puis <code>http://localhost:8000</code> si la page s’appelle <code>index.html</code>.</p>
+<h3 id="variantes">Variantes</h3>
+<ul><li><strong>Bouton « 360° »</strong> : charger aussi la visionneuse <code>@panoramax/web-viewer</code> avant les modules.</li>
+<li><strong>Thème DSFR</strong> : charger la feuille du DSFR et ses icônes, remplacer <code>Classic.css</code> par <a href="dist/Dsfr.css" download><code>Dsfr.css</code></a>, comme dans le code de la <a href="demo/dsfr.html">démo DSFR</a>.</li>
+<li><strong>Gestionnaire de couches</strong> : voir le code de la <a href="demo/classic.html">démo Classic</a>.</li></ul>
+<h2 id="compiler">En compilant : ajouter les sources</h2>
+<p>Pour un projet qui construit déjà geopf-extensions-openlayers, ou pour suivre une version plus récente. Validé sur le commit <code>8e3e8dfb0</code>.</p>
+<pre><code>git clone https://github.com/IGNF/geopf-extensions-openlayers.git
+git clone https://github.com/IGNF-Xavier/panoramax-extensions-openlayers.git
+cd geopf-extensions-openlayers
+git checkout 8e3e8dfb0
+cp -r ../panoramax-extensions-openlayers/src ../panoramax-extensions-openlayers/test ../panoramax-extensions-openlayers/samples-src .
+git apply ../panoramax-extensions-openlayers/integration/geopf-extensions-openlayers.patch
+npm install
+npm run build:modules</code></pre>
+<p>Les modules sont dans <code>dist/modules/</code>. Sous Windows, lancer ces commandes dans Git Bash.</p>
+<h2 id="licence">Licence</h2>
+<p>Le code est sous AGPL-3.0, comme geopf-extensions-openlayers : un site qui le propose à ses utilisateurs doit leur donner accès aux sources, modifications comprises.</p>
+<footer>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
+  </main>
+</div>
+<script src="assets/js/navigation.js"></script>
+</body>
+</html>

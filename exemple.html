@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itinéraire immersif</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.8.0/ol.css">
+<script src="https://cdn.jsdelivr.net/npm/ol@10.8.0/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geoportal-access-lib@4.0.1/dist/GpServices.js"></script>
+<link rel="stylesheet" href="dist/Classic.css">
+<link rel="stylesheet" href="dist/GpfExtOlRoute.css">
+<link rel="stylesheet" href="dist/GpfExtOlRouteImmersive.css">
+<script src="dist/GpfExtOlRoute.js"></script>
+<script src="dist/GpfExtOlRouteImmersive.js"></script>
+<script src="dist/GpfExtOlLayers.js"></script>
+<style>
+body { margin: 0; }
+#map { width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+Gp.Services.getConfig({
+    customConfigFile : "https://raw.githubusercontent.com/IGNF/geoportal-configuration/dist/dist/fullConfig.json",
+    callbackSuffix : "",
+    onSuccess : function () {
+        var map = new ol.Map({
+            target : "map",
+            view : new ol.View({ center : [263000, 6251000], zoom : 14 })
+        });
+        map.addLayer(new ol.layer.Tile({
+            source : new ol.source.GeoportalWMTS({ layer : "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" })
+        }));
+        var route = new ol.control.Route({ position : "top-right", prettifyCompute : true });
+        map.addControl(route);
+        map.addControl(new ol.control.RouteImmersive({ route : route }));
+    }
+});
+</script>
+</body>
+</html>

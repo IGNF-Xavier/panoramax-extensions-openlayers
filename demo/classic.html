@@ -20,19 +20,14 @@
 <style>
 body { margin: 0; font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; min-height: 30rem; }
-header { padding: .5rem 1rem; }
-h1 { font-size: 1.1rem; margin: 0; }
-header p { margin: .25rem 0 0; font-size: .875rem; }
 #map { width: 100%; height: 100%; }
 /* bouton itinéraire sous celui du gestionnaire de couches, même retrait */
-#position-container-top-right { top: 3.5rem; right: 8px; }
+#position-container-top-right { top: 3.5rem; right: 8px; align-items: flex-end; }
+#position-container-top-right [id^="GProute-"] { display: flex; justify-content: flex-end; }
+#position-container-top-right [id^="GProute-"] > button { flex: none; }
 </style>
 </head>
 <body>
-<header>
-<h1>Itinéraire immersif, mode Classic</h1>
-<p>Calculer un itinéraire, puis choisir « Immersion » dans le panneau. Les photographies aériennes s’activent dans le gestionnaire de couches. <a href="../index.html">Documentation</a> · basé sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a></p>
-</header>
 <main><div id="map"></div></main>
 <script>
 Gp.Services.getConfig({
