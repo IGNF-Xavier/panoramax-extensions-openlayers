@@ -4,45 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Itinéraire immersif avec Panoramax</title>
-<style>
-body { font: 16px/1.55 system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 1rem; color: #161616; }
-nav a { margin-right: 1rem; }
-pre { background: #f4f4f6; padding: .75rem; overflow: auto; }
-table { border-collapse: collapse; width: 100%; }
-td, th { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; vertical-align: top; }
-a { color: #000091; }
-</style>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<nav aria-label="Navigation"><a href="index.html">Documentation</a><a href="conception.html">Choix de conception</a><a href="demo/classic.html">Démo Classic</a><a href="demo/dsfr.html">Démo DSFR</a><a href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">Code source</a></nav>
-<main>
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
+<header class="topbar">
+  <label for="menu-toggle" class="burger">☰</label>
+  <a class="brand" href="index.html">🗺️ Itinéraire immersif</a>
+  <a class="gh" href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">GitHub</a>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Navigation">
+    <div class="group">Démarrer</div>
+    <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo/classic.html">Démo Classic</a></li><li><a href="demo/dsfr.html">Démo DSFR</a></li></ul>
+    <div class="group">Documentation</div>
+    <ul><li><a href="conception.html">Choix de conception</a></li></ul>
+  </nav>
+  <main class="content">
 <h1>Itinéraire immersif avec Panoramax</h1>
 <p><code>RouteImmersive</code> est un widget pour les <a href="https://github.com/IGNF/geopf-extensions-openlayers">extensions OpenLayers de la Géoplateforme (geopf-extensions-openlayers)</a>.
 Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, comme une vidéo, et permet de l’exporter.</p>
-<p><a href="demo/classic.html">Essayer en mode Classic</a> · <a href="demo/dsfr.html">Essayer en mode DSFR</a></p>
-<h2>Utiliser la démo</h2>
+<p><img src="assets/img/vue-immersive.jpg" alt="La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage"></p>
+<blockquote><p>Version expérimentale, basée sur le commit 8e3e8dfb0 de geopf-extensions-openlayers.</p></blockquote>
+<h2 id="par-ou-commencer">Par où commencer</h2>
+<div class="cartes">
+<a href="demo/classic.html"><strong>Essayer en mode Classic</strong><span>Calculer un itinéraire et le parcourir en photos.</span></a>
+<a href="demo/dsfr.html"><strong>Essayer en mode DSFR</strong><span>La même démo, avec le thème du système de design de l’État.</span></a>
+<a href="conception.html"><strong>Comprendre les choix</strong><span>Ce qui a été décidé, pourquoi, et les limites connues.</span></a>
+<a href="#integrer"><strong>Intégrer le widget</strong><span>Le code à écrire, les options, les sources.</span></a>
+</div>
+<h2 id="utiliser">Utiliser la démo</h2>
 <ol><li>Ouvrir le calcul d’itinéraire, saisir un départ et une arrivée, lancer le calcul.</li>
 <li>Choisir « Immersion » dans le panneau d’itinéraire.</li>
 <li>Basculer entre « Carte » et « Immersion » : la lecture reprend là où elle en était.</li></ol>
-<h2>Dans la vue immersive</h2>
+<h2 id="vue-immersive">Dans la vue immersive</h2>
 <ul><li>Lecture, pause, photo précédente ou suivante, trois vitesses.</li>
 <li>Au-dessus de la barre de défilement, un repère à chaque changement de direction : le survol donne le sens et la distance, le clic y conduit.</li>
 <li>« 360° », ou un clic sur le tracé de la mini-carte, pour regarder autour de soi.</li>
 <li>« Exporter » génère la vidéo en arrière-plan : un bandeau en bas de la carte indique l’avancement et permet d’annuler. La page reste utilisable tant que l’onglet reste affiché, et le navigateur demande confirmation avant de la fermer.</li></ul>
-<h2>Code</h2>
+<h2 id="code">Code</h2>
 <pre><code>const route = new ol.control.Route({ position : &quot;top-right&quot;, prettifyCompute : true });
 map.addControl(route);
 
 map.addControl(new ol.control.RouteImmersive({
     route : route
 }));</code></pre>
-<h2>Options</h2>
+<h2 id="options">Options</h2>
 <table><thead><tr><th>Option</th><th>Rôle</th><th>Défaut</th></tr></thead><tbody><tr><th scope="row"><code>route</code></th><td>widget <code>ol.control.Route</code> (obligatoire)</td><td>—</td></tr><tr><th scope="row"><code>endpoint</code></th><td>API Panoramax</td><td><code>https://api.panoramax.xyz/api</code></td></tr><tr><th scope="row"><code>speed</code></th><td>vitesse de lecture en m/s : 10, 16 ou 35</td><td>16</td></tr><tr><th scope="row"><code>videoExport</code></th><td>propose l’export vidéo</td><td><code>true</code></td></tr></tbody></table>
 <p>Méthodes : <code>open()</code>, <code>close()</code>. Événements : <code>routeimmersive:open</code>, <code>routeimmersive:close</code>, <code>routeimmersive:export</code> (la vidéo dans <code>content</code>).</p>
 <p>Le bouton « 360° » n’apparaît que si la visionneuse <code>@panoramax/web-viewer</code> est chargée dans la page.</p>
-<h2>Intégrer dans geopf-extensions-openlayers</h2>
+<h2 id="integrer">Intégrer dans geopf-extensions-openlayers</h2>
 <p>Voir le <a href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers#intégration">README</a> du dépôt.</p>
-</main>
-<footer><hr><p>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</p></footer>
+<footer>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
+  </main>
+</div>
+<script src="assets/js/navigation.js"></script>
 </body>
 </html>
