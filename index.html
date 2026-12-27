@@ -10,6 +10,13 @@
 .choix th:first-child { width: 22%; }
 .choix th:nth-child(2) { width: 40%; }
 .content .choix tbody th { background: none; color: var(--bleu); }
+.choix.us th:first-child { width: 8%; }
+.choix.us th:nth-child(2) { width: 36%; }
+.choix.us th:nth-child(3) { width: 48%; }
+.us ul { margin: 0; padding-left: 1.1em; }
+.content figure { margin: 1.2em 0; max-width: 40rem; }
+.content figure img { display: block; width: 100%; height: auto; }
+.content figcaption { font-size: .85em; opacity: .8; }
 @media (max-width: 600px) {
   .choix thead { display: none; }
   .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
@@ -35,7 +42,7 @@
     <div class="group">Démarrer</div>
     <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo-classic.html">Démo Classic</a></li><li><a href="demo-dsfr.html">Démo DSFR</a></li></ul>
     <div class="group">Documentation</div>
-    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
+    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html">User stories</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
   </nav>
   <main class="content">
 <h1>Itinéraire immersif avec Panoramax</h1>
@@ -47,6 +54,7 @@ Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, com
 <div class="cartes">
 <a href="demo-classic.html"><strong>Essayer en mode Classic</strong><span>Calculer un itinéraire et le parcourir en photos.</span></a>
 <a href="demo-dsfr.html"><strong>Essayer en mode DSFR</strong><span>La même démo, avec le thème du système de design de l’État.</span></a>
+<a href="user-stories.html"><strong>Ce que fait le widget</strong><span>Les user stories et leurs critères d’acceptation.</span></a>
 <a href="conception.html"><strong>Comprendre les choix</strong><span>Ce qui a été décidé, pourquoi, et les limites connues.</span></a>
 <a href="integration.html"><strong>Intégrer dans son site</strong><span>Le code à écrire, les options, les sources.</span></a>
 </div>
@@ -55,7 +63,11 @@ Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, com
 <li>Choisir « Immersion » dans le panneau d’itinéraire.</li>
 <li>Basculer entre « Carte » et « Immersion » : la lecture reprend là où elle en était.</li></ol>
 <h2 id="vue-immersive">Dans la vue immersive</h2>
-<ul><li>Lecture, pause, photo précédente ou suivante, trois vitesses.</li>
+<ul><li>Lecture, pause, photo précédente ou suivante, trois vitesses ; la lecture ralentit aux virages.</li>
+<li>Au clavier : espace, flèches, Début, Fin, Échap. Au doigt : balayer l’image, toucher pour lire.</li>
+<li>La rue parcourue sous la flèche, le virage à venir et la rue prise au-dessus ; « Profil » affiche le profil altimétrique sous la barre.</li>
+<li>Avant de lancer, le panneau annonce la part du trajet en photos.</li>
+<li>« Partager » copie un lien vers cet endroit du trajet.</li>
 <li>Au-dessus de la barre de défilement, un repère à chaque changement de direction : le survol donne le sens et la distance, le clic y conduit.</li>
 <li>« 360° », ou un clic sur le tracé de la mini-carte, pour regarder autour de soi.</li>
 <li>« Exporter » génère la vidéo en arrière-plan : un bandeau en bas de la carte indique l’avancement et permet d’annuler. La page reste utilisable tant que l’onglet reste affiché, et le navigateur demande confirmation avant de la fermer.</li></ul>
@@ -67,7 +79,7 @@ map.addControl(new ol.control.RouteImmersive({
     route : route
 }));</code></pre>
 <h2 id="options">Options</h2>
-<table><thead><tr><th>Option</th><th>Rôle</th><th>Défaut</th></tr></thead><tbody><tr><th scope="row"><code>route</code></th><td>widget <code>ol.control.Route</code> (obligatoire)</td><td>—</td></tr><tr><th scope="row"><code>endpoint</code></th><td>API Panoramax</td><td><code>https://api.panoramax.xyz/api</code></td></tr><tr><th scope="row"><code>speed</code></th><td>vitesse de lecture en m/s : 10, 16 ou 35</td><td>16</td></tr><tr><th scope="row"><code>videoExport</code></th><td>propose l’export vidéo</td><td><code>true</code></td></tr></tbody></table>
+<table><thead><tr><th>Option</th><th>Rôle</th><th>Défaut</th></tr></thead><tbody><tr><th scope="row"><code>route</code></th><td>widget <code>ol.control.Route</code> (obligatoire)</td><td>—</td></tr><tr><th scope="row"><code>endpoint</code></th><td>API Panoramax</td><td><code>https://api.panoramax.xyz/api</code></td></tr><tr><th scope="row"><code>speed</code></th><td>vitesse de lecture en m/s : 10, 16 ou 35</td><td>16</td></tr><tr><th scope="row"><code>videoExport</code></th><td>propose l’export vidéo</td><td><code>true</code></td></tr><tr><th scope="row"><code>share</code></th><td>lien de partage dans la partie de l’adresse après « # », relu à l’ouverture</td><td><code>true</code></td></tr></tbody></table>
 <p>Méthodes : <code>open()</code>, <code>close()</code>. Événements : <code>routeimmersive:open</code>, <code>routeimmersive:close</code>, <code>routeimmersive:export</code> (la vidéo dans <code>content</code>).</p>
 <p>Le bouton « 360° » n’apparaît que si la visionneuse <code>@panoramax/web-viewer</code> est chargée dans la page.</p>
 <h2 id="integrer">Intégrer dans geopf-extensions-openlayers</h2>

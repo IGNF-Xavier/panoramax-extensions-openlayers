@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User stories – Itinéraire immersif</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.content table.choix { display: table; width: 100%; table-layout: fixed; }
+.choix th:first-child { width: 22%; }
+.choix th:nth-child(2) { width: 40%; }
+.content .choix tbody th { background: none; color: var(--bleu); }
+.choix.us th:first-child { width: 8%; }
+.choix.us th:nth-child(2) { width: 36%; }
+.choix.us th:nth-child(3) { width: 48%; }
+.us ul { margin: 0; padding-left: 1.1em; }
+.content figure { margin: 1.2em 0; max-width: 40rem; }
+.content figure img { display: block; width: 100%; height: auto; }
+.content figcaption { font-size: .85em; opacity: .8; }
+@media (max-width: 600px) {
+  .choix thead { display: none; }
+  .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
+}
+.demo .side { flex-basis: 220px; }
+.demo .content { flex: 1; max-width: none; padding: 12px 20px; }
+.demo .content h1 { font-size: 1.5rem; margin: 0; }
+.demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
+.demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
+.demo .content footer, .demo .pager { display: none; }
+@media (max-width: 900px) { .demo .side { flex-basis: auto; } }
+</style>
+</head>
+<body>
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
+<header class="topbar">
+  <label for="menu-toggle" class="burger">☰</label>
+  <a class="brand" href="index.html">🗺️ Itinéraire immersif</a>
+  <a class="gh" href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">GitHub</a>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Navigation">
+    <div class="group">Démarrer</div>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="demo-classic.html">Démo Classic</a></li><li><a href="demo-dsfr.html">Démo DSFR</a></li></ul>
+    <div class="group">Documentation</div>
+    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html" class="current" aria-current="page">User stories</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
+  </nav>
+  <main class="content">
+<h1>User stories</h1><p>Ce que fait le widget, du point de vue de ceux qui s’en servent. V1 : première version ; V2 : ajouts suivants.</p><p><a href="#itineraire">Préparer son trajet</a> · <a href="#lecture">Regarder le trajet</a> · <a href="#partage">Partager</a> · <a href="#acces">Utiliser sur tout support</a></p><h2 id="itineraire">Préparer son trajet</h2><table class="choix us"><thead><tr><th>Réf.</th><th>User story</th><th>Critères d’acceptation</th><th>Version</th></tr></thead><tbody><tr><th scope="row">US01</th><td>En tant qu’usager, je veux parcourir en photos l’itinéraire que je viens de calculer, afin de reconnaître les lieux avant d’y aller.</td><td><ul><li>« Immersion » apparaît sous l’arrivée après le calcul.</li><li>La vue reprend le départ, l’arrivée et le mode du widget d’itinéraire.</li></ul></td><td>V1</td></tr><tr><th scope="row">US02</th><td>En tant qu’usager, je veux savoir avant de lancer quelle part du trajet a des photos, afin de ne pas être surpris par des trous.</td><td><ul><li>Le panneau annonce le pourcentage couvert, en distance.</li><li>Les tronçons sans photo sont en pointillés orange sur la carte et sous la barre.</li><li>100 % n’est annoncé que sans aucun trou.</li></ul></td><td>V2</td></tr><tr><th scope="row">US03</th><td>En tant que contributeur Panoramax, je veux repérer les tronçons sans photo, afin de aller les photographier.</td><td><ul><li>S’il manque des photos, un lien mène à Panoramax.</li></ul></td><td>V2</td></tr><tr><th scope="row">US04</th><td>En tant qu’usager, je veux voir des photos récentes, de jour et cohérentes entre elles, afin de m’y retrouver sur le terrain.</td><td><ul><li>Les photos de nuit et anciennes passent après les autres.</li><li>Un changement de séquence coûte davantage si la saison ou la lumière changent.</li><li>Une préférence ne crée jamais de trou.</li><li>Une photo sans cap enregistré est orientée dans le sens de la marche.</li></ul></td><td>V2</td></tr></tbody></table><h2 id="lecture">Regarder le trajet</h2><table class="choix us"><thead><tr><th>Réf.</th><th>User story</th><th>Critères d’acceptation</th><th>Version</th></tr></thead><tbody><tr><th scope="row">US05</th><td>En tant qu’usager, je veux lire le trajet comme une vidéo, afin de le suivre sans cliquer.</td><td><ul><li>Lecture, pause, photo précédente ou suivante, trois vitesses.</li><li>Les photos s’enchaînent avec un travelling et un fondu.</li><li>Les panoramas sont nets : la HD, limitée aux tuiles visibles.</li></ul></td><td>V1</td></tr><tr><th scope="row">US06</th><td>En tant que conducteur ou piéton, je veux être averti des changements de direction, afin de préparer les carrefours.</td><td><ul><li>Une flèche et une annonce avec la distance sont incrustées dans l’image.</li><li>Un repère cliquable par virage au-dessus de la barre.</li></ul></td><td>V1</td></tr><tr><th scope="row">US07</th><td>En tant qu’usager, je veux que la lecture ralentisse aux virages, afin de avoir le temps de regarder là où il le faut.</td><td><ul><li>La vitesse baisse à partir de 60 m avant et revient 25 m après, en lecture comme dans la vidéo.</li></ul></td><td>V2</td></tr><tr><th scope="row">US08</th><td>En tant qu’usager, je veux lire le nom de la rue où je suis et de celle où je tourne, afin de me repérer sans quitter l’image.</td><td><ul><li>La rue parcourue s’affiche sous la flèche.</li><li>L’annonce du virage, au-dessus, donne la rue prise.</li><li>Les noms viennent de la BD TOPO (Base Adresse Nationale).</li></ul></td><td>V2</td></tr><tr><th scope="row">US09</th><td>En tant que piéton ou cycliste, je veux voir le profil altimétrique, afin de anticiper les montées.</td><td><ul><li>Profil sous la barre, avec un curseur à la position courante.</li><li>Altitudes extrêmes et montée cumulée affichées.</li><li>« Profil » affiche ou masque le graphique ; le choix est conservé, et il est masqué d’office sur petit écran.</li></ul></td><td>V2</td></tr><tr><th scope="row">US10</th><td>En tant qu’usager, je veux regarder autour de moi à un endroit donné, afin de lire une enseigne ou voir une entrée.</td><td><ul><li>« 360° » ouvre la visionneuse Panoramax sur la photo courante.</li><li>Un clic sur le tracé de la mini-carte s’y place.</li></ul></td><td>V1</td></tr><tr><th scope="row">US11</th><td>En tant qu’usager, je veux passer de la vue à la carte et revenir, afin de situer ce que je vois sans perdre ma place.</td><td><ul><li>La bascule « Carte / Immersion » reste visible dans les deux vues.</li><li>La position atteinte est marquée sur la carte et la lecture reprend là.</li></ul></td><td>V1</td></tr></tbody></table><h2 id="partage">Partager</h2><table class="choix us"><thead><tr><th>Réf.</th><th>User story</th><th>Critères d’acceptation</th><th>Version</th></tr></thead><tbody><tr><th scope="row">US12</th><td>En tant qu’usager, je veux envoyer le lien d’un endroit précis du trajet, afin de dire « regarde ce carrefour ».</td><td><ul><li>« Partager » copie l’adresse avec départ, arrivée, mode et position.</li><li>À l’ouverture, l’itinéraire est recalculé et la vue s’ouvre à cet endroit.</li></ul></td><td>V2</td></tr><tr><th scope="row">US13</th><td>En tant qu’usager, je veux exporter le trajet en vidéo, afin de le montrer hors de la carte.</td><td><ul><li>L’export se fait en arrière-plan, avec avancement et annulation.</li><li>Auteur et licence de chaque photo sont incrustés.</li></ul></td><td>V1</td></tr></tbody></table><h2 id="acces">Utiliser sur tout support</h2><table class="choix us"><thead><tr><th>Réf.</th><th>User story</th><th>Critères d’acceptation</th><th>Version</th></tr></thead><tbody><tr><th scope="row">US14</th><td>En tant qu’usager au clavier, je veux commander la lecture sans souris, afin de aller vite ou compenser un handicap moteur.</td><td><ul><li>Espace : lecture ou pause ; flèches : photo précédente ou suivante ; Début, Fin ; Échap : carte.</li></ul></td><td>V2</td></tr><tr><th scope="row">US15</th><td>En tant qu’usager sensible aux animations, je veux que mon réglage « réduire les animations » soit respecté, afin de ne pas être gêné.</td><td><ul><li>Pas de lecture automatique, de travelling ni de fondu à l’écran.</li></ul></td><td>V2</td></tr><tr><th scope="row">US16</th><td>En tant qu’usager sur téléphone, je veux de gros boutons et un balayage de l’image, afin de m’en servir d’une main.</td><td><ul><li>Commandes d’au moins 44 px sur écran étroit.</li><li>Balayer à gauche avance d’une trentaine de mètres, à droite recule ; toucher lance ou arrête.</li></ul></td><td>V2</td></tr><tr><th scope="row">US17</th><td>En tant qu’intégrateur, je veux ajouter le widget à ma carte, en Classic ou en DSFR, afin de l’offrir sans développer.</td><td><ul><li>Un contrôle OpenLayers relié au widget Route.</li><li>Les deux thèmes des extensions sont fournis.</li></ul></td><td>V1</td></tr></tbody></table>
+<footer>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
+  </main>
+</div>
+<script src="assets/js/navigation.js"></script>
+</body>
+</html>
