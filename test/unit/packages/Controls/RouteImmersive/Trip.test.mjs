@@ -60,3 +60,12 @@ test("un creux étroit (pont, quai) disparaît du profil, une vraie pente reste"
     const slope = Array.from({ length : 100 }, (_, i) => ({ at : i * 16, z : 30 + i / 2 }));
     assert.ok(Math.abs(T.smoothProfile(slope).up - 49.5) <= 1);
 });
+
+test("sur un long intervalle sans image, la position suit le tracé", () => {
+    // un coude : 20 m vers le nord puis 20 m vers l'est
+    const points = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]].map((coord, i) => ({ at : i * 10, coord }));
+    assert.deepStrictEqual(T.positionAt(points, 0), [0, 0]);
+    assert.deepStrictEqual(T.positionAt(points, 15), [0, 1.5]);
+    assert.deepStrictEqual(T.positionAt(points, 35), [1.5, 2]);
+    assert.deepStrictEqual(T.positionAt(points, 99), [2, 2]);
+});

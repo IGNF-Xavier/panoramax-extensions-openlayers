@@ -173,4 +173,32 @@ const readShare = (hash) => {
     };
 };
 
-export { coverage, slowdown, namesAlong, smoothProfile, writeShare, readShare };
+/**
+ * Lieu du tracé à une distance donnée. Les images sont parfois loin les unes des autres (tronçon sans
+ * photo) : aller droit de l'une à la suivante couperait à travers les îlots.
+ *
+ * @param {Array} points - points réguliers du tracé {at, coord}
+ * @param {Number} at - distance depuis le départ (m)
+ * @returns {Array} [lon, lat]
+ */
+const positionAt = (points, at) => {
+    let low = 0;
+    let high = points.length - 1;
+    while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        if (points[middle].at <= at) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    const from = points[low];
+    const to = points[low + 1];
+    if (!to) {
+        return from.coord;
+    }
+    const t = Math.min(1, Math.max(0, (at - from.at) / (to.at - from.at || 1)));
+    return [from.coord[0] + t * (to.coord[0] - from.coord[0]), from.coord[1] + t * (to.coord[1] - from.coord[1])];
+};
+
+export { positionAt, coverage, slowdown, namesAlong, smoothProfile, writeShare, readShare };
