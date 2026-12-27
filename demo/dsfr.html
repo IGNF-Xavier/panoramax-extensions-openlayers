@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" data-fr-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo DSFR – Itinéraire immersif avec Panoramax</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.8.0/ol.css">
+<script src="https://cdn.jsdelivr.net/npm/ol@10.8.0/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geoportal-access-lib@4.0.1/dist/GpServices.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/dsfr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.14.4/dist/utility/icons/icons.min.css">
+<link rel="stylesheet" href="../dist/Dsfr.css">
+<!-- facultatif : visionneuse Panoramax, pour le bouton « 360° » -->
+<script src="https://cdn.jsdelivr.net/gh/IGNF/geopf-extensions-openlayers@8e3e8dfb08dea2d3c65ac73a233de52edd8a31c8/samples-src/resources/vendor/panoramax/v5.3.1/photoviewer.js"></script>
+<link rel="stylesheet" href="../dist/GpfExtOlLayerSwitcher.css">
+<script src="../dist/GpfExtOlLayerSwitcher.js"></script>
+<link rel="stylesheet" href="../dist/GpfExtOlRoute.css">
+<script src="../dist/GpfExtOlRoute.js"></script>
+<link rel="stylesheet" href="../dist/GpfExtOlRouteImmersive.css">
+<script src="../dist/GpfExtOlRouteImmersive.js"></script>
+<script src="../dist/GpfExtOlLayers.js"></script>
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; }
+header { padding: .5rem 1rem; }
+h1 { font-size: 1.1rem; margin: 0; }
+header p { margin: .25rem 0 0; font-size: .875rem; }
+#map { width: 100%; height: calc(100vh - 6rem); min-height: 30rem; }
+/* bouton itinéraire sous celui du gestionnaire de couches, même retrait */
+#position-container-top-right { top: 3.5rem; right: 8px; }
+</style>
+</head>
+<body>
+<header>
+<h1>Itinéraire immersif, mode DSFR</h1>
+<p>Calculer un itinéraire, puis choisir « Immersion » dans le panneau. Les photographies aériennes s’activent dans le gestionnaire de couches. <a href="../index.html">Documentation</a> · basé sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a></p>
+</header>
+<main><div id="map"></div></main>
+<script>
+Gp.Services.getConfig({
+    customConfigFile : "https://raw.githubusercontent.com/IGNF/geoportal-configuration/dist/dist/fullConfig.json",
+    callbackSuffix : "",
+    timeOut : 20000,
+    onSuccess : function () {
+        var map = new ol.Map({
+            target : "map",
+            view : new ol.View({ center : [263000, 6251000], zoom : 14 })
+        });
+        map.addLayer(new ol.layer.Tile({
+            source : new ol.source.GeoportalWMTS({ layer : "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" })
+        }));
+        map.addLayer(new ol.layer.Tile({
+            visible : false,
+            source : new ol.source.GeoportalWMTS({ layer : "ORTHOIMAGERY.ORTHOPHOTOS" })
+        }));
+        map.addControl(new ol.control.LayerSwitcher({ position : "top-right" }));
+        var route = new ol.control.Route({ position : "top-right", prettifyCompute : true });
+        map.addControl(route);
+        map.addControl(new ol.control.RouteImmersive({ route : route }));
+        window.demo = { map : map, route : route };
+    },
+    onFailure : (e) => console.error(e)
+});
+</script>
+</body>
+</html>
