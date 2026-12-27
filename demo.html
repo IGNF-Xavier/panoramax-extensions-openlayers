@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo – Itinéraire immersif</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.content table.choix { display: table; width: 100%; table-layout: fixed; }
+.choix th:first-child { width: 22%; }
+.choix th:nth-child(2) { width: 40%; }
+.content .choix tbody th { background: none; color: var(--bleu); }
+.choix.us th:first-child { width: 8%; }
+.choix.us th:nth-child(2) { width: 36%; }
+.choix.us th:nth-child(3) { width: 48%; }
+.us ul { margin: 0; padding-left: 1.1em; }
+.content figure { margin: 1.2em 0; max-width: 40rem; }
+.content figure img { display: block; width: 100%; height: auto; }
+.content figcaption { font-size: .85em; opacity: .8; }
+@media (max-width: 600px) {
+  .choix thead { display: none; }
+  .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
+}
+.demo .side { flex-basis: 220px; }
+.demo .content { flex: 1; max-width: none; padding: 12px 20px; }
+.demo .content h1 { font-size: 1.5rem; margin: 0; }
+.demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
+.demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
+.demo .content footer, .demo .pager { display: none; }
+.themes { display: inline-flex; border: 1px solid var(--bleu); border-radius: 6px; overflow: hidden; margin-right: .8rem; }
+.themes button { font: inherit; padding: .25rem 1rem; border: 0; background: #fff; color: var(--bleu); cursor: pointer; }
+.themes button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+@media (max-width: 900px) { .demo .side { flex-basis: auto; } }
+</style>
+</head>
+<body class="demo">
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
+<header class="topbar">
+  <label for="menu-toggle" class="burger">☰</label>
+  <a class="brand" href="index.html">🗺️ Itinéraire immersif</a>
+  <a class="gh" href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">GitHub</a>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Navigation">
+    <div class="group">Démarrer</div>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="demo.html" class="current" aria-current="page">Démo</a></li></ul>
+    <div class="group">Documentation</div>
+    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html">User stories</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
+  </nav>
+  <main class="content">
+<h1>Démo</h1>
+<p>Ouvrir le calcul d’itinéraire, saisir un départ et une arrivée, puis choisir « Immersion ». Les photographies aériennes s’activent dans le gestionnaire de couches.</p>
+<p><span class="themes" role="group" aria-label="Thème de la démonstration"><button type="button" data-theme="classic">Classic</button><button type="button" data-theme="dsfr">DSFR</button></span> <a id="plein" href="demo/classic.html">Ouvrir en plein écran</a></p>
+<iframe id="demo" title="Démo de l’itinéraire immersif" allow="fullscreen; clipboard-write"></iframe>
+<script>
+(function () {
+    var frame = document.getElementById("demo");
+    var full = document.getElementById("plein");
+    var buttons = Array.from(document.querySelectorAll("[data-theme]"));
+    var current;
+    // l'itinéraire déjà calculé suit d'un thème à l'autre, au format des liens de partage
+    function route () {
+        try {
+            var data = frame.contentWindow.demo.route.getData();
+            // les étapes non saisies sont des cases vides
+            var points = data.points.filter(Boolean);
+            if (data.results && Object.keys(data.results).length && points.length > 1) {
+                return "#itineraire=" + points.map(function (p) {
+                    return Number(p[0]).toFixed(5) + "," + Number(p[1]).toFixed(5);
+                }).join(";") + "&mode=" + data.transport + "&calcul=" + data.computation;
+            }
+        } catch (error) {
+            // démonstration pas encore chargée
+        }
+        return "";
+    }
+    function show (theme, hash) {
+        current = theme;
+        frame.src = "demo/" + theme + ".html" + hash;
+        full.href = frame.getAttribute("src");
+        buttons.forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button.dataset.theme === theme));
+        });
+        history.replaceState(null, "", "?theme=" + theme + location.hash);
+    }
+    buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            if (button.dataset.theme !== current) {
+                show(button.dataset.theme, route() || location.hash);
+            }
+        });
+    });
+    full.addEventListener("click", function () {
+        full.href = "demo/" + current + ".html" + (route() || location.hash);
+    });
+    show(new URLSearchParams(location.search).get("theme") === "dsfr" ? "dsfr" : "classic", location.hash);
+})();
+</script>
+<footer>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
+  </main>
+</div>
+<script src="assets/js/navigation.js"></script>
+</body>
+</html>

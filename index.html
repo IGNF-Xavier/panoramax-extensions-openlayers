@@ -27,6 +27,9 @@
 .demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
 .demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
 .demo .content footer, .demo .pager { display: none; }
+.themes { display: inline-flex; border: 1px solid var(--bleu); border-radius: 6px; overflow: hidden; margin-right: .8rem; }
+.themes button { font: inherit; padding: .25rem 1rem; border: 0; background: #fff; color: var(--bleu); cursor: pointer; }
+.themes button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
 @media (max-width: 900px) { .demo .side { flex-basis: auto; } }
 </style>
 </head>
@@ -40,7 +43,7 @@
 <div class="shell">
   <nav class="side" aria-label="Navigation">
     <div class="group">Démarrer</div>
-    <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo-classic.html">Démo Classic</a></li><li><a href="demo-dsfr.html">Démo DSFR</a></li></ul>
+    <ul><li><a href="index.html" class="current" aria-current="page">Accueil</a></li><li><a href="demo.html">Démo</a></li></ul>
     <div class="group">Documentation</div>
     <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html">User stories</a></li><li><a href="conception.html">Choix de conception</a></li></ul>
   </nav>
@@ -52,8 +55,7 @@ Une fois un itinéraire calculé, il le parcourt en photos de rue Panoramax, com
 <blockquote><p>Version expérimentale, basée sur le commit 8e3e8dfb0 de geopf-extensions-openlayers.</p></blockquote>
 <h2 id="par-ou-commencer">Par où commencer</h2>
 <div class="cartes">
-<a href="demo-classic.html"><strong>Essayer en mode Classic</strong><span>Calculer un itinéraire et le parcourir en photos.</span></a>
-<a href="demo-dsfr.html"><strong>Essayer en mode DSFR</strong><span>La même démo, avec le thème du système de design de l’État.</span></a>
+<a href="demo.html"><strong>Essayer</strong><span>Calculer un itinéraire et le parcourir en photos, en thème Classic ou DSFR.</span></a>
 <a href="user-stories.html"><strong>Ce que fait le widget</strong><span>Les user stories et leurs critères d’acceptation.</span></a>
 <a href="conception.html"><strong>Comprendre les choix</strong><span>Ce qui a été décidé, pourquoi, et les limites connues.</span></a>
 <a href="integration.html"><strong>Intégrer dans son site</strong><span>Le code à écrire, les options, les sources.</span></a>
