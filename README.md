@@ -7,10 +7,13 @@ et l'exporter.
 
 Extension non officielle.
 
+![La vue immersive : photo de rue, flèche de direction, mini-carte et barre de lecture avec les repères de virage](https://ignf-xavier.github.io/panoramax-extensions-openlayers/assets/img/vue-immersive.jpg)
+
 - Documentation : https://ignf-xavier.github.io/panoramax-extensions-openlayers/
+- Intégrer dans son site : https://ignf-xavier.github.io/panoramax-extensions-openlayers/integration.html
 - Choix de conception : https://ignf-xavier.github.io/panoramax-extensions-openlayers/conception.html
-- Démo Classic : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo/classic.html
-- Démo DSFR : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo/dsfr.html
+- Démo Classic : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo-classic.html
+- Démo DSFR : https://ignf-xavier.github.io/panoramax-extensions-openlayers/demo-dsfr.html
 
 ## Utilisation
 

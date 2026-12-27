@@ -26,7 +26,9 @@
                 background-repeat:no-repeat;
             }
             /* bouton itinéraire sous celui du gestionnaire de couches, même retrait */
-            #position-container-top-right { top: 3.5rem; right: 8px; }
+            #position-container-top-right { top: 3.5rem; right: 8px; align-items: flex-end; }
+            #position-container-top-right [id^="GProute-"] { display: flex; justify-content: flex-end; }
+#position-container-top-right [id^="GProute-"] > button { flex: none; }
         </style>
 {{/content}}
 
