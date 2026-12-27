@@ -84,6 +84,10 @@
 }
 
 .gpf-route-immersive__icon--export {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M17%209.2l5.2-3.65c.22-.16.54-.1.7.12.07.08.1.18.1.3v12.06c0%20.28-.22.5-.5.5-.1%200-.2-.03-.3-.09L17%2014.8V19c0%20.55-.45%201-1%201H2c-.55%200-1-.45-1-1V5c0-.55.45-1%201-1h14c.55%200%201%20.45%201%201v4.2Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.gpf-route-immersive__icon--download {
     --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2019h18v2H3v-2ZM13%209h7l-8%208-8-8h7V1h2v8Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
@@ -482,6 +486,12 @@
     margin: 0 0 0.75rem;
 }
 
+.gpf-route-immersive__summary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .gpf-route-immersive__summary-text {
     margin: 0;
     font-size: 0.8rem;
@@ -583,7 +593,7 @@
         font-size: 0.875rem;
     }
 
-    .gpf-route-immersive .gpf-route-immersive__actions button > span:not(.gpf-route-immersive__icon) {
+    .gpf-route-immersive .gpf-route-immersive__actions button:not(.gpf-route-immersive__profile-toggle) > span:not(.gpf-route-immersive__icon) {
         display: none;
     }
 }
@@ -608,7 +618,9 @@
         height: 1.35rem;
     }
 
-    .gpf-route-immersive .gpf-route-immersive__actions button > span:not(.gpf-route-immersive__icon),
+    .gpf-route-immersive .gpf-route-immersive__actions button:not(.gpf-route-immersive__profile-toggle) > span:not(.gpf-route-immersive__icon),
+    .gpf-route-immersive .gpf-route-immersive__tools [id*="Share"] > span:not(.gpf-route-immersive__icon),
+    .gpf-route-immersive .gpf-route-immersive__tools [id*="Gpx"] > .gpf-route-immersive__icon,
     .gpf-route-immersive .gpf-route-immersive__tools [id*="Export"] > span:not(.gpf-route-immersive__icon) {
         display: none;
     }
@@ -678,7 +690,7 @@
     font-weight: 400;
 }
 
-/* disposition resserrée : export et profil à gauche, lecture au centre, réglages à droite */
+/* disposition resserrée : vidéo, GPX et lien à gauche, lecture au centre, réglages à droite */
 .gpf-route-immersive .gpf-route-immersive__toolbar {
     row-gap: 0.25rem;
     padding: 0.25rem 0.75rem 0.5rem;
@@ -811,4 +823,64 @@
 
 .gpf-route-immersive__loading[hidden] {
     display: none;
+}
+
+/* téléphone : les six réglages tiennent sur la rangée des réglages */
+@container (max-width: 36rem) {
+    .gpf-route-immersive .gpf-route-immersive__toolbar.gpf-route-immersive__toolbar {
+        padding-left: 0.375rem;
+        padding-right: 0.375rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__tools,
+    .gpf-route-immersive .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__actions {
+        gap: 0.25rem;
+    }
+
+    .gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__speed select.gpf-route-immersive__select,
+    .gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__speed select.fr-select.fr-select {
+        width: 5rem;
+        padding-left: 0.375rem;
+        padding-right: 1.25rem;
+        background-position: calc(100% - 0.25rem) 50%;
+        font-size: 0.8rem;
+    }
+}
+
+/* très petits écrans : une rangée de plus plutôt que des boutons qui se recouvrent */
+@container (max-width: 21rem) {
+    .gpf-route-immersive .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__tools,
+    .gpf-route-immersive .gpf-route-immersive__toolbar > .gpf-route-immersive__group.gpf-route-immersive__actions {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+}
+
+/* un clic ou un glissé sur la bande des tronçons sans photo ou sur le profil place le parcours */
+.gpf-route-immersive__gaps,
+.gpf-route-immersive__profile svg {
+    cursor: pointer;
+    touch-action: none;
+}
+
+/* zone de visée plus haute que la bande dessinée */
+.gpf-route-immersive__gaps::before {
+    content: "";
+    position: absolute;
+    inset: -0.15rem 0 -0.5rem;
+}
+
+/* profil : la flèche (ouvert ou fermé), une silhouette de relief et, s'il y a la place, le mot */
+.gpf-route-immersive__icon--profile {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2020v-6l6-8%205%206%203-4%206%207v5H2Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.gpf-route-immersive .gpf-route-immersive__profile-toggle {
+    gap: 0.35rem;
+}
+
+@container (max-width: 36rem) {
+    .gpf-route-immersive .gpf-route-immersive__profile-toggle > span:not(.gpf-route-immersive__icon) {
+        display: none;
+    }
 }

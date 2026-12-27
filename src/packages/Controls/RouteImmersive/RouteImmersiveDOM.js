@@ -126,18 +126,20 @@ var RouteImmersiveDOM = {
 
         this._lookButton = button(this._addUID("GProuteImmersiveLook"), "Regarder autour (360°)", "fr-btn--tertiary", "360°");
         this._lookButton.setAttribute("aria-pressed", "false");
-        this._exportButton = button(this._addUID("GProuteImmersiveExport"), "Exporter la vidéo", "fr-btn--tertiary", "Exporter");
+        this._exportButton = button(this._addUID("GProuteImmersiveExport"), "Exporter la vidéo", "fr-btn--tertiary", "Vidéo");
         withIcon(this._exportButton, "export");
+        this._gpxButton = button(this._addUID("GProuteImmersiveGpx"), "Télécharger l'itinéraire (GPX)", "fr-btn--tertiary", "GPX");
+        withIcon(this._gpxButton, "download");
         this._shareButton = button(this._addUID("GProuteImmersiveShare"), "Copier le lien vers cet endroit", "fr-btn--tertiary", "Partager");
         withIcon(this._shareButton, "share");
 
         const transport = element("div", "gpf-route-immersive__group");
         transport.append(this._previousButton, this._playButton, this._nextButton);
         const actions = element("div", "gpf-route-immersive__group gpf-route-immersive__actions");
-        actions.append(speedLabel, this._lookButton, this._shareButton);
-        // à gauche, ce qui sert moins souvent : export et profil
+        actions.append(speedLabel, this._lookButton);
+        // à gauche, ce qui sort de la page : vidéo, GPX et lien ; à droite, les réglages de la vue
         const tools = element("div", "gpf-route-immersive__group gpf-route-immersive__tools");
-        tools.append(this._exportButton);
+        tools.append(this._exportButton, this._gpxButton, this._shareButton);
         // barre de défilement et ses repères de changement de direction
         const timeline = element("div", "gpf-route-immersive__timeline");
         this._turnMarks = element("div", "gpf-route-immersive__turns");
@@ -168,14 +170,17 @@ var RouteImmersiveDOM = {
         const profileTitle = document.createElement("span");
         profileTitle.textContent = "Profil";
         this._profileText = element("span", "gpf-route-immersive__profile-text");
-        this._profileToggle.append(profileTitle);
+        const profileIcon = element("span", "gpf-route-immersive__icon gpf-route-immersive__icon--profile");
+        profileIcon.setAttribute("aria-hidden", "true");
+        this._profileToggle.setAttribute("aria-label", "Profil altimétrique");
+        this._profileToggle.append(profileIcon, profileTitle);
         this._profileToggle.title = "Afficher ou masquer le profil altimétrique";
         chart.id = this._addUID("GProuteImmersiveProfile");
         this._profileChart = chart;
         this._profileToggle.setAttribute("aria-controls", chart.id);
         chart.append(this._profileText);
         this._profile.append(chart);
-        tools.append(this._profileToggle);
+        actions.append(this._profileToggle);
         timeline.append(this._turnMarks, this._progress, this._gapStrip, this._profile);
         toolbar.append(timeline, tools, transport, actions);
         overlay.append(header, stage, toolbar);
@@ -196,7 +201,11 @@ var RouteImmersiveDOM = {
         this._contribute.textContent = "Ajouter les photos manquantes sur Panoramax";
         this._shareStart = button(this._addUID("GProuteImmersiveShareStart"), "Copier le lien vers cet itinéraire", "fr-btn--tertiary", "Partager");
         withIcon(this._shareStart, "share");
-        this._summary.append(this._summaryText, this._contribute, this._shareStart);
+        this._gpxStart = button(this._addUID("GProuteImmersiveGpxStart"), "Télécharger l'itinéraire (GPX)", "fr-btn--tertiary", "GPX");
+        withIcon(this._gpxStart, "download");
+        const summaryActions = element("div", "gpf-route-immersive__summary-actions");
+        summaryActions.append(this._shareStart, this._gpxStart);
+        this._summary.append(this._summaryText, this._contribute, summaryActions);
 
         // barre de l'export en arrière-plan, en bas de la carte
         this._exportBar = element("div", "gpf-route-immersive__export");

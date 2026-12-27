@@ -21,6 +21,7 @@ import * as PhotoSelection from "./PhotoSelection";
 import { fetchPhotos, fetchMetadata } from "./PhotoSource";
 import { fetchRoads, fetchProfile } from "./RouteServices";
 import { coverage, slowdown, namesAlong, writeShare, readShare, positionAt } from "./Trip";
+import { toGpx } from "./Gpx";
 import { createBuffer } from "./FrameBuffer";
 import { paintFrame } from "./Painter";
 import { allTurns } from "./Guidance";
@@ -54,6 +55,7 @@ class RouteImmersive extends Control {
      * @param {Number} [options.speed=16] - vitesse de lecture en m/s (10, 16 ou 35)
      * @param {Boolean} [options.videoExport=true] - propose l'export vidéo
      * @param {Boolean} [options.share=true] - lien de partage dans le fragment de l'adresse, relu à l'ouverture de la page
+     * @param {Boolean} [options.gpx=true] - propose le téléchargement de l'itinéraire au format GPX
      * @fires routeimmersive:open
      * @fires routeimmersive:close
      * @fires routeimmersive:export
@@ -78,7 +80,8 @@ class RouteImmersive extends Control {
             endpoint : "https://api.panoramax.xyz/api",
             speed : 16,
             videoExport : true,
-            share : true
+            share : true,
+            gpx : true
         }, options);
         this._uid = SelectorID.generate();
 
@@ -279,9 +282,25 @@ class RouteImmersive extends Control {
         this._previousButton.addEventListener("click", () => this._step(this._current - 1));
         this._nextButton.addEventListener("click", () => this._step(this._current + 1));
         this._progress.addEventListener("input", () => this._step(this._indexAt(Number(this._progress.value))));
+        // la bande des tronçons sans photo et le profil positionnent aussi, comme la barre
+        [this._gapStrip, this._profileChart.querySelector("svg")].forEach((target) => {
+            const seek = (event) => {
+                const box = target.getBoundingClientRect();
+                const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / (box.width || 1)));
+                this._step(this._indexAt(ratio * this._analysis.total));
+            };
+            target.addEventListener("pointerdown", (event) => {
+                target.setPointerCapture(event.pointerId);
+                seek(event);
+            });
+            target.addEventListener("pointermove", (event) => target.hasPointerCapture(event.pointerId) && seek(event));
+        });
         this._shareButton.addEventListener("click", () => this._share(this._shareButton, this._trip.frames[this._current].point.at));
         this._shareStart.addEventListener("click", () => this._share(this._shareStart, 0));
         this._shareButton.hidden = !this.options.share;
+        this._gpxButton.addEventListener("click", () => this._downloadGpx());
+        this._gpxStart.addEventListener("click", () => this._downloadGpx());
+        this._gpxButton.hidden = !this.options.gpx;
         this._profileToggle.addEventListener("click", () => {
             const open = this._profile.hidden;
             this._showProfile(open);
@@ -486,6 +505,7 @@ class RouteImmersive extends Control {
         const analysis = this._analysis = {
             abort : abort,
             data : data,
+            line : line,
             points : points,
             total : points[points.length - 1].at,
             turns : allTurns(points),
@@ -496,6 +516,7 @@ class RouteImmersive extends Control {
         this._summaryText.textContent = "Recherche des photos Panoramax…";
         this._contribute.hidden = true;
         this._shareStart.hidden = !this.options.share;
+        this._gpxStart.hidden = !this.options.gpx;
         this._dock();
 
         // noms et profil sont des compléments : leur absence n'empêche rien
@@ -571,6 +592,18 @@ class RouteImmersive extends Control {
             ]
         });
         this._gapLayer.setMap(this.getMap());
+    }
+
+    /** Télécharge l'itinéraire calculé, avec ses altitudes si elles sont connues. @private */
+    _downloadGpx () {
+        const { line, profile, data } = this._analysis;
+        const name = data.transport === "Voiture" ? "Itinéraire en voiture" : "Itinéraire à pied";
+        const url = URL.createObjectURL(new Blob([toGpx(line, profile && profile.heights, name)], { type : "application/gpx+xml" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "itineraire.gpx";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     /** Copie l'adresse qui rouvre ce trajet à la position donnée. @private */

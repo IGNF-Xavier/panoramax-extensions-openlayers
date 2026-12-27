@@ -565,7 +565,7 @@
 }
 
 /* « Profil » porte un intitulé : pastille à sa largeur, même sur téléphone */
-.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools .gpf-route-immersive__profile-toggle.gpf-btn {
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .gpf-route-immersive__profile-toggle.gpf-btn {
     width: auto;
     min-width: max-content;
     padding: 0 0.75rem;

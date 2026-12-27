@@ -444,8 +444,9 @@
     }
 
     .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__group:not(.gpf-route-immersive__actions):not(.gpf-route-immersive__tools) .fr-btn.fr-btn.fr-btn,
-    .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .fr-btn.fr-btn.fr-btn,
-    .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools [id*="Export"].fr-btn.fr-btn.fr-btn {
+    .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .fr-btn.fr-btn.fr-btn:not(.gpf-route-immersive__profile-toggle),
+    .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools [id*="Export"].fr-btn.fr-btn.fr-btn,
+    .GPwidget.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__tools [id*="Share"].fr-btn.fr-btn.fr-btn {
         width: 2.75rem;
     }
 
