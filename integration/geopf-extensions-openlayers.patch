@@ -1,0 +1,56 @@
+diff --git a/DRAFT_CHANGELOG.md b/DRAFT_CHANGELOG.md
+index 734b6c274..b9ff5d890 100644
+--- a/DRAFT_CHANGELOG.md
++++ b/DRAFT_CHANGELOG.md
+@@ -15,6 +15,7 @@ __DATE__
+ 
+ * ✨ [Added]
+ 
++  - RouteImmersive : nouveau widget, parcours en photos Panoramax de l'itinéraire calculé par le widget Route, avec export vidéo
+   - Tests : ajout des tests de rendu (#665)
+   - Catalog : mode preview au survol des couches (#670)
+   - Catalog : notion de filtre parent et gestion d'une sous-catégorie unique, ajout des options sectionsOpen et sectionsCollapsible (#677)
+diff --git a/build/webpack/extend.themes.webpack.js b/build/webpack/extend.themes.webpack.js
+index e7294cf92..7b838a3c8 100644
+--- a/build/webpack/extend.themes.webpack.js
++++ b/build/webpack/extend.themes.webpack.js
+@@ -30,6 +30,7 @@ module.exports = (env, argv) => {
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/MousePosition", "GPFmousePositionStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/ReverseGeocoding", "GPFreverseGeocodingStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/Route", "GPFrouteStyle.css"),
++                path.join(rootdir, "src", "packages", "CSS", "Controls/RouteImmersive", "GPFrouteImmersiveStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/SearchEngine", "GPFsearchEngineStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/SearchEngine", "GPFadvancedSearchEngineStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/ToolBoxMeasure", "GPFtoolBoxMeasureStyle.css"),
+@@ -71,6 +72,7 @@ module.exports = (env, argv) => {
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/MousePosition", "DSFRmousePositionStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/ReverseGeocoding", "DSFRreverseGeocodingStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/Route", "DSFRrouteStyle.css"),
++                path.join(rootdir, "src", "packages", "CSS", "Controls/RouteImmersive", "DSFRrouteImmersiveStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/SearchEngine", "DSFRsearchEngineStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/SearchEngine", "DSFRadvancedSearchEngineStyle.css"),
+                 path.join(rootdir, "src", "packages", "CSS", "Controls/ToolBoxMeasure", "DSFRtoolBoxMeasureStyle.css"),
+diff --git a/build/webpack/modules.webpack.config.js b/build/webpack/modules.webpack.config.js
+index 2bce64e0e..62a27c225 100644
+--- a/build/webpack/modules.webpack.config.js
++++ b/build/webpack/modules.webpack.config.js
+@@ -44,6 +44,7 @@ module.exports = (env, argv) => {
+             "GpfExtOlGeoportalAttribution" : path.join(rootdir, "src", "packages", "Controls/Attribution", "GeoportalAttribution.js"),
+             "GpfExtOlReverseGeocode" : path.join(rootdir, "src", "packages", "Controls/ReverseGeocode", "ReverseGeocode.js"),
+             "GpfExtOlRoute" : path.join(rootdir, "src", "packages", "Controls/Route", "Route.js"),
++            "GpfExtOlRouteImmersive" : path.join(rootdir, "src", "packages", "Controls/RouteImmersive", "RouteImmersive.js"),
+             "GpfExtOlSearchEngine" : path.join(rootdir, "src", "packages", "Controls/SearchEngine", "SearchEngine.js"),
+             "GpfExtOlSearchEngineBase" : path.join(rootdir, "src", "packages", "Controls/SearchEngine", "SearchEngineBase.js"),
+             "GpfExtOlSearchEngineGeocodeIGN" : path.join(rootdir, "src", "packages", "Controls/SearchEngine", "SearchEngineGeocodeIGN.js"),
+diff --git a/src/index.js b/src/index.js
+index 8f222fe36..5347f7647 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -35,6 +35,7 @@ export { default as ParcelAdvancedSearch } from "./packages/Controls/SearchEngin
+ export { default as MousePosition } from "./packages/Controls/MousePosition/MousePosition";
+ export { default as Drawing } from "./packages/Controls/Drawing/Drawing";
+ export { default as Route } from "./packages/Controls/Route/Route";
++export { default as RouteImmersive } from "./packages/Controls/RouteImmersive/RouteImmersive";
+ export { default as Isocurve } from "./packages/Controls/Isocurve/Isocurve";
+ export { default as ReverseGeocode } from "./packages/Controls/ReverseGeocode/ReverseGeocode";
+ export { default as LocationSelector } from "./packages/Controls/LocationSelector/LocationSelector";

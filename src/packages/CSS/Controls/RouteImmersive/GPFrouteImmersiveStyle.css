@@ -1,0 +1,558 @@
+
+.gpf-route-immersive .gpf-btn:hover {
+    background: #e8eef5;
+}
+
+/* lecture : le bouton principal, rond */
+.gpf-route-immersive [id^="GProuteImmersivePlay"].gpf-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route-immersive [id^="GProuteImmersivePlay"].gpf-btn:hover {
+    background: #274a70;
+}
+
+.gpf-route-immersive .gpf-route-immersive__actions .gpf-btn {
+    border: 1px solid #c3d0de;
+}
+
+.gpf-route-immersive .gpf-route-immersive__actions .gpf-btn[aria-pressed="true"] {
+    background: #366291;
+    color: #fff;
+}
+
+/* boutons de la barre de commandes */
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-btn {
+    width: auto;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 2rem;
+    background: transparent;
+    color: #366291;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-btn:hover {
+    background: #e8eef5;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-btn:focus-visible {
+    outline: 2px solid #0a76f6;
+    outline-offset: 2px;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar [id^="GProuteImmersivePlay"].gpf-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .gpf-btn {
+    border: 1px solid #c3d0de;
+}
+
+.gpf-route-immersive .gpf-route-immersive__toolbar .gpf-route-immersive__actions .gpf-btn[aria-pressed="true"] {
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route-immersive__overlay {
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #24394f;
+    box-shadow: 0 12px 40px #0006;
+}
+
+.gpf-route-immersive__header {
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route-immersive__title {
+    color: #fff;
+}
+
+.gpf-route-immersive__info {
+    color: #e3ebf4;
+}
+
+.gpf-route-immersive__progress {
+    height: 0.3rem;
+    accent-color: #366291;
+    cursor: pointer;
+}
+
+.gpf-route-immersive .gpf-route-immersive__speed select {
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid #c3d0de;
+    border-radius: 2rem;
+    background-color: #fff;
+    color: #366291;
+    font-size: 0.85rem;
+}
+
+.gpf-route-immersive__message {
+    border-radius: 2rem;
+    background: #fffffff2;
+    color: #24394f;
+    box-shadow: 0 2px 12px #0004;
+}
+
+/* ---------- panneau « Calcul d'itinéraire » : mise en page sur une grille de 12 px */
+.gpf-route--immersive dialog[id^=GProutePanel-] {
+    width: 340px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 8px 30px #00000040;
+    color: #24394f;
+}
+
+.gpf-route--immersive .gpf-panel__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3.25rem;
+    margin: 0;
+    padding: 0 0.75rem;
+}
+
+.gpf-route--immersive .gpf-panel__title {
+    flex: 1;
+    margin: 0;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.gpf-route--immersive .gpf-panel__body,
+.gpf-route--immersive form[id^=GProuteForm],
+.gpf-route--immersive div[id^=GProuteResultsPanel] {
+    margin: 0;
+    background: #fff;
+}
+
+.gpf-route--immersive form[id^=GProuteForm],
+.gpf-route--immersive div[id^=GProuteResultsPanel] {
+    padding: 0.75rem;
+}
+
+/* mode de déplacement : deux segments */
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    margin: 0 0 0.75rem;
+    padding: 0.25rem;
+    border-radius: 0.6rem;
+    background: #eef2f6;
+}
+
+.gpf-route--immersive .GProuteModeLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] input[type=radio] {
+    position: absolute;
+    opacity: 0;
+}
+
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] input + label.GProuteTransportImg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    height: 2.25rem;
+    margin: 0;
+    border-radius: 0.45rem;
+    background: none;
+    color: #366291;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] input + label.GProuteTransportImg::before {
+    content: "";
+    width: 1.2rem;
+    height: 1.2rem;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.gpf-route--immersive input[id^=GProuteTransportPedestrian] + label {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M13.5%205.5a2%202%200%20100-4%202%202%200%20000%204zM9.8%208.9L7%2023h2.1l1.8-8%202.1%202v6h2v-7.5l-2.1-2%20.6-3C14.8%2012%2016.8%2013%2019%2013v-2c-1.9%200-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3%200-.5.1-.8.1L6%208.3V13h2V9.6z%27/%3E%3C/svg%3E");
+}
+
+.gpf-route--immersive input[id^=GProuteTransportCar] + label {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M18.9%206c-.2-.6-.8-1-1.4-1h-11c-.7%200-1.2.4-1.4%201L3%2012v8a1%201%200%20001%201h1a1%201%200%20001-1v-1h12v1a1%201%200%20001%201h1a1%201%200%20001-1v-8zM6.500%2016a1.500%201.500%200%20110-3%201.500%201.500%200%20010%203zm11%200a1.500%201.500%200%20110-3%201.500%201.500%200%20010%203zM5%2011l1.500-4.500h11L19%2011z%27/%3E%3C/svg%3E");
+}
+
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] input:checked + label.GProuteTransportImg {
+    background: #fff;
+    box-shadow: 0 1px 4px #00000033;
+}
+
+.gpf-route--immersive fieldset[id^=GProuteTransportChoice] input:focus-visible + label {
+    outline: 2px solid #0a76f6;
+}
+
+/* départ, étapes, arrivée */
+.gpf-route--immersive .GPlocationInputLabel {
+    display: block;
+    margin: 0 0 0.25rem;
+    color: #5b6b7c;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.gpf-route--immersive .GProutePoints .fr-input-group {
+    margin: 0 0 0.5rem;
+}
+
+.gpf-route--immersive .GPflexInput {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-height: none;
+    margin: 0;
+}
+
+/* le libellé suffit : le bouton qui le répétait est masqué */
+.gpf-route--immersive button.GPlocationOriginLabel {
+    display: none;
+}
+
+.gpf-route--immersive .GPflexInput input[type=text] {
+    flex: 1;
+    min-width: 0;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 0.65rem;
+    border: 1px solid #c3d0de;
+    border-radius: 0.45rem;
+    font-size: 0.85rem;
+}
+
+.gpf-route--immersive .GPflexInput button.GPlocationOriginPointerImg {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    border: 1px solid #c3d0de;
+    border-radius: 0.45rem;
+}
+
+/* pied : réinitialiser à gauche, calculer sur le reste */
+.gpf-route--immersive .gpf-panel__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.gpf-route--immersive .gpf-panel__footer button[id^=GProuteReset],
+.gpf-route--immersive [id^=GProuteResultsNew] {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    border-radius: 0.6rem;
+}
+
+.gpf-route--immersive input[id^=GProuteSubmit] {
+    flex: 1;
+    width: auto;
+    height: 2.5rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0.6rem;
+    background-color: #366291;
+    color: #fff;
+    font-weight: 600;
+    opacity: 1;
+}
+
+/* résultats */
+.gpf-route--immersive div[id^=GProuteResultsStages] {
+    margin: 0 0 0.75rem;
+}
+
+.gpf-route--immersive div.GProuteResultsStages {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+}
+
+.gpf-route--immersive .GProuteResultStageLabel {
+    width: auto;
+}
+
+.gpf-route--immersive div[id^=GProuteResults-] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.gpf-route--immersive div[id^=GProuteResultsValues] {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.gpf-route--immersive .GProuteResultsValue {
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.6rem;
+    background: #eef2f6;
+}
+
+.gpf-route--immersive .GProuteResultsValueLabel {
+    display: block;
+    width: auto;
+    font-size: 0.7rem;
+}
+
+.gpf-route--immersive div[id^=GProuteResultsValueDist],
+.gpf-route--immersive div[id^=GProuteResultsValueTime] {
+    display: block;
+    width: auto;
+    font-size: 1rem;
+}
+
+.gpf-route--immersive .GProuteResultsShowDetailsDiv {
+    justify-content: center;
+    margin: 0.5rem 0 0;
+}
+
+.gpf-route--immersive .GPfakeBorder {
+    display: none;
+}
+
+/* bascule Carte / Immersion */
+.gpf-route-immersive__switch {
+    background: #eef2f6;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .gpf-btn {
+    width: 100%;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: #366291;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .gpf-btn[aria-pressed="true"] {
+    background: #fff;
+    box-shadow: 0 1px 4px #00000033;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .gpf-btn:focus-visible {
+    outline: 2px solid #0a76f6;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .gpf-btn:disabled {
+    cursor: progress;
+    opacity: 0.6;
+}
+
+/* boutons secondaires du panneau : fond clair et icône nette à la place des images */
+.gpf-route--immersive .gpf-panel__footer button[id^=GProuteReset],
+.gpf-route--immersive button[id^=GProuteResultsNew],
+.gpf-route--immersive .GPflexInput button.GPlocationOriginPointerImg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #c3d0de;
+    background: #fff;
+    color: #366291;
+    opacity: 1;
+}
+
+.gpf-route--immersive .gpf-panel__footer button[id^=GProuteReset]::before,
+.gpf-route--immersive button[id^=GProuteResultsNew]::before,
+.gpf-route--immersive .GPflexInput button.GPlocationOriginPointerImg::before {
+    content: "";
+    width: 1.15rem;
+    height: 1.15rem;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.gpf-route--immersive button[id^=GProuteReset],
+.gpf-route--immersive button[id^=GProuteResultsNew] {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12.5%208c-2.650%200-5.050%201-6.900%202.600L2%207v9h9l-3.620-3.620c1.390-1.160%203.160-1.880%205.120-1.880%203.540%200%206.550%202.310%207.600%205.500l2.370-.780C21.080%2011.030%2017.150%208%2012.500%208z%27/%3E%3C/svg%3E");
+}
+
+.gpf-route--immersive button.GPlocationOriginPointerImg {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%208a4%204%200%20100%208%204%204%200%20000-8zm8.940%203A9%209%200%200013%203.060V1h-2v2.060A9%209%200%20003.060%2011H1v2h2.060A9%209%200%200011%2020.940V23h2v-2.060A9%209%200%200020.940%2013H23v-2zM12%2019a7%207%200%20110-14%207%207%200%20010%2014z%27/%3E%3C/svg%3E");
+}
+
+.gpf-route--immersive .GPflexInput button.GPlocationOriginPointerImg::after {
+    content: none;
+}
+
+.gpf-route--immersive .GPflexInput input[type=checkbox]:checked + button.GPlocationOriginPointerImg {
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route--immersive .gpf-panel__footer button[id^=GProuteReset] {
+    position: static;
+}
+
+/* ---------- boutons de carte et gestionnaire de couches, même habillage que le panneau */
+.gpf-immersive-theme button[id^=GPshowLayersListPicto],
+.gpf-immersive-theme button[id^=GPshowRoutePicto],
+.gpf-immersive-theme [id^=GProute-] > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #366291;
+    box-shadow: 0 2px 10px #00000033;
+    opacity: 1;
+}
+
+.gpf-immersive-theme button[id^=GPshowLayersListPicto]::before,
+.gpf-immersive-theme [id^=GProute-] > button::before {
+    content: "";
+    width: 1.3rem;
+    height: 1.3rem;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.gpf-immersive-theme button[id^=GPshowLayersListPicto] {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%202L1%208l11%206%2011-6zM3.200%2011.800L1%2013l11%206%2011-6-2.200-1.200L12%2016.600z%27/%3E%3C/svg%3E");
+}
+
+.gpf-immersive-theme [id^=GProute-] > button {
+    --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M19%2015.200V7a4%204%200%2000-8%200v10a2%202%200%2001-4%200V8.800a3%203%200%2010-2%200V17a4%204%200%20008%200V7a2%202%200%20014%200v8.200a3%203%200%20102%200z%27/%3E%3C/svg%3E");
+}
+
+.gpf-immersive-theme button[id^=GPshowLayersListPicto] > span,
+.gpf-immersive-theme [id^=GProute-] > button > span {
+    display: none;
+}
+
+.gpf-immersive-theme button[id^=GPshowLayersListPicto][aria-pressed="true"],
+.gpf-immersive-theme [id^=GProute-] > button[aria-pressed="true"] {
+    border-radius: 0.6rem;
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-immersive-theme div[id^=GPlayerSwitcher-] {
+    height: 2.5rem;
+}
+
+.gpf-immersive-theme button[id^=GPshowLayersListPicto][aria-pressed="true"] + dialog[id^=GPlayersList] {
+    width: 340px;
+    margin-right: 0.5rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 8px 30px #00000040;
+}
+
+.gpf-immersive-theme dialog[id^=GPlayersList] .GPpanelBody {
+    max-height: 60vh;
+    padding: 0.5rem;
+}
+
+.gpf-immersive-theme .GPlayerSwitcher_layer {
+    margin: 0 0 0.35rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #dbe3ec;
+    border-radius: 0.6rem;
+}
+
+.gpf-immersive-theme .GPlayerSwitcher_layer:last-child {
+    margin: 0;
+}
+
+.gpf-immersive-theme .GPlayerName {
+    color: #24394f;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.gpf-route--immersive .GProuteResultsShowDetailsDiv input + label,
+.gpf-route--immersive .GProuteResultsShowDetailsDiv input + label + label {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* la vue active doit se voir d'un coup d'œil */
+.gpf-route-immersive__switch.gpf-route-immersive__switch .gpf-btn[aria-pressed="true"] {
+    background: #366291;
+    color: #fff;
+}
+
+.gpf-route-immersive .gpf-route-immersive__export .gpf-btn {
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid #c3d0de;
+    border-radius: 2rem;
+    background: #fff;
+    color: #366291;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gpf-route-immersive__export {
+    --track: #ffffff40;
+    --value: #ffca00;
+    background: #274a70;
+    color: #fff;
+}
+
+.gpf-route-immersive .gpf-route-immersive__export .gpf-btn {
+    border-color: #fff;
+    background: transparent;
+    color: #fff;
+}
+
+.gpf-route-immersive .gpf-route-immersive__export .gpf-btn:hover {
+    background: #ffffff26;
+}

@@ -1,0 +1,59 @@
+/* Widget RouteImmersive : thème DSFR. */
+.gpf-route-immersive__overlay,
+.gpf-route-immersive__message {
+    background: var(--background-overlap-grey);
+    color: var(--text-default-grey);
+    box-shadow: var(--overlap-shadow);
+}
+
+.gpf-route-immersive__overlay {
+    border-radius: 0.5rem;
+}
+
+.gpf-route-immersive__title {
+    color: var(--text-title-grey);
+}
+
+.gpf-route-immersive__button.fr-btn {
+    justify-content: center;
+}
+
+.gpf-route-immersive .fr-btn--tertiary[aria-pressed="true"] {
+    background-color: var(--background-contrast-grey);
+}
+
+.gpf-route-immersive__progress {
+    accent-color: var(--background-action-high-blue-france);
+}
+
+.gpf-route-immersive__switch {
+    background: var(--background-contrast-grey);
+}
+
+.gpf-route-immersive__switch .fr-btn {
+    justify-content: center;
+    width: 100%;
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .fr-btn[aria-pressed="true"] {
+    background-color: var(--background-overlap-grey);
+    box-shadow: var(--raised-shadow);
+}
+
+.gpf-route-immersive__switch.gpf-route-immersive__switch .fr-btn[aria-pressed="true"] {
+    background-color: var(--background-action-high-blue-france);
+    color: var(--text-inverted-blue-france);
+}
+
+.gpf-route-immersive__export {
+    --track: var(--background-contrast-grey);
+    --value: var(--background-action-high-blue-france);
+    border-left: 0.5rem solid var(--background-action-high-blue-france);
+    background: var(--background-overlap-grey);
+    color: var(--text-default-grey);
+    box-shadow: var(--overlap-shadow);
+}
+
+.gpf-route-immersive__turns {
+    --turn-color: var(--background-action-high-blue-france);
+}
