@@ -6,7 +6,13 @@ body{margin:0;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica
 .topbar a{color:#fff;text-decoration:none}
 .brand{font-weight:600;font-size:18px}
 .gh{margin-left:auto;font-size:14px;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 12px}
-.burger,.menu-toggle{display:none}
+.burger{display:none;font:inherit;color:#fff;background:none;border:0;padding:0 6px}
+.masque{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.evitement{position:absolute;left:8px;top:-60px;z-index:30;padding:6px 14px;background:#fff;color:var(--bleu);border:2px solid var(--bleu);border-radius:6px}
+.evitement:focus{top:8px}
+.side p.group{line-height:1.65}
+.pied{padding:14px 22px;border-top:1px solid var(--trait);font-size:14px;color:var(--gris)}
+.pied a{color:#1565c0}
 .shell{display:flex;align-items:flex-start;min-height:calc(100vh - 52px)}
 .side{position:sticky;top:52px;flex:0 0 300px;height:calc(100vh - 52px);overflow:auto;padding:20px 14px 40px 22px;background:var(--fond);border-right:1px solid var(--trait)}
 .side .group{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:600}
@@ -77,8 +83,6 @@ body{margin:0;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica
 .pager a:hover{border-color:var(--bleu);background:var(--bleu-clair)}
 .pager span{font-size:13px;color:var(--gris)}
 .pager .next{margin-left:auto;text-align:right}
-.pager+footer{margin-top:1.6em}
-.content footer{margin-top:4em;padding-top:1em;border-top:1px solid var(--trait);font-size:14px;color:var(--gris)}
 .content a.zoomable{display:block;cursor:zoom-in}
 html.zoomed{overflow:hidden}
 dialog.zoom{width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;padding:52px 2vw 14px;border:0;background:rgba(13,22,33,.93);color:#fff;cursor:zoom-out}
@@ -92,10 +96,10 @@ dialog.zoom figcaption{font-size:15px;text-align:center}
 @media (max-width:900px){
  .burger{display:block;cursor:pointer;font-size:24px}
  .side{display:none;position:fixed;inset:52px 0 0 0;height:auto;flex:none;z-index:15;width:100%}
- .menu-toggle:checked ~ .shell .side{display:block}
+ .side.ouvert{display:block}
  .content{padding:20px 18px 40px}
  .content{margin:0;flex:1}
  .pager{flex-direction:column}
  .pager a{max-width:none}
 }
-@media print{.topbar,.side,.toc,.pager{display:none}.content{flex:1;padding:0}}
+@media print{.pied,.topbar,.side,.toc,.pager{display:none}.content{flex:1;padding:0}}

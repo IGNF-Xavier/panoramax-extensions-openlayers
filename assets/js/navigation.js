@@ -5,6 +5,17 @@
   var content = document.querySelector("main.content"), shell = document.querySelector(".shell");
   if (!content || !shell) return;
 
+  // ---- menu sur petit écran : un bouton, refermé par Échap
+  var burger = document.querySelector(".burger"), menu = document.querySelector(".side");
+  function openMenu(open) {
+    menu.classList.toggle("ouvert", open);
+    burger.setAttribute("aria-expanded", String(open));
+  }
+  burger.addEventListener("click", function () { openMenu(burger.getAttribute("aria-expanded") !== "true"); });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && menu.classList.contains("ouvert")) { openMenu(false); burger.focus(); }
+  });
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -27,7 +38,7 @@
       link.appendChild(el("strong", "", target.textContent.trim()));
       pager.appendChild(link);
     });
-    content.insertBefore(pager, content.querySelector("footer"));
+    content.appendChild(pager);
   }
 
   // une page qui intègre des dashboards leur laisse toute la largeur, sans colonne de sommaire

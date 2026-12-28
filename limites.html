@@ -18,7 +18,7 @@
 .content figure img { display: block; width: 100%; height: auto; }
 .content figcaption { font-size: .85em; opacity: .8; }
 @media (max-width: 600px) {
-  .choix thead { display: none; }
+  .choix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .content .choix tr, .content .choix th, .content .choix td { display: block; width: auto; }
 }
 .demo .side { flex-basis: 220px; }
@@ -26,7 +26,7 @@
 .demo .content h1 { font-size: 1.5rem; margin: 0; }
 .demo .content p { margin: .3rem 0 .6rem; font-size: .9rem; line-height: 1.45; }
 .demo .content iframe { display: block; height: max(34rem, calc(100vh - 165px)); }
-.demo .content footer, .demo .pager { display: none; }
+.demo .pied, .demo .pager { display: none; }
 .themes { display: inline-flex; border: 1px solid var(--bleu); border-radius: 6px; overflow: hidden; margin-right: .8rem; }
 .themes button { font: inherit; padding: .25rem 1rem; border: 0; background: #fff; color: var(--bleu); cursor: pointer; }
 .themes button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
@@ -34,28 +34,28 @@
 </style>
 </head>
 <body>
-<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Menu">
+<a class="evitement" href="#contenu">Aller au contenu</a>
 <header class="topbar">
-  <label for="menu-toggle" class="burger">☰</label>
-  <a class="brand" href="index.html">🗺️ Itinéraire immersif</a>
+  <button type="button" class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu">☰</button>
+  <a class="brand" href="index.html"><span aria-hidden="true">🗺️</span> Itinéraire immersif</a>
   <a class="gh" href="https://github.com/IGNF-Xavier/panoramax-extensions-openlayers">GitHub</a>
 </header>
 <div class="shell">
-  <nav class="side" aria-label="Navigation">
-    <div class="group">Démarrer</div>
-    <ul><li><a href="index.html">Accueil</a></li><li><a href="demo.html">Démo</a></li></ul>
-    <div class="group">Documentation</div>
-    <ul><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html">User stories</a></li><li><a href="conception.html">Choix de conception</a></li><li><a href="limites.html" class="current" aria-current="page">Limites connues</a></li></ul>
+  <nav class="side" id="menu" aria-label="Menu principal">
+    <p class="group" id="menu-demarrer">Démarrer</p>
+    <ul aria-labelledby="menu-demarrer"><li><a href="index.html">Accueil</a></li><li><a href="demo.html">Démo</a></li></ul>
+    <p class="group" id="menu-documentation">Documentation</p>
+    <ul aria-labelledby="menu-documentation"><li><a href="integration.html">Intégrer dans son site</a></li><li><a href="user-stories.html">User stories</a></li><li><a href="conception.html">Choix de conception</a></li><li><a href="limites.html" class="current" aria-current="page">Limites connues</a></li><li><a href="plan.html">Plan du site</a></li></ul>
   </nav>
-  <main class="content">
-<h1>Limites connues</h1><p><a href="#generales">En bref</a> · <a href="#caps">Photos sans cap</a> · <a href="#cap-faux">Photos au cap faux</a> · <a href="#sature">Serveur de photos saturé</a></p><h2 id="generales">En bref</h2><ul><li>Une photo tous les 10 m environ : le rendu est un accéléré en fondu enchaîné, où véhicules et piétons apparaissent et disparaissent.</li><li>La qualité dépend de la couverture Panoramax ; un tronçon sans photo est signalé.</li><li>Sans cap enregistré, la caméra est supposée tournée dans le sens de la marche (voir <a href="limites.html#caps">Photos sans cap</a>).</li><li>L’export dure autant que la lecture, onglet affiché.</li><li>Le message à la fermeture de la page est celui du navigateur.</li></ul><h2 id="caps">Photos sans cap</h2>
+  <main class="content" id="contenu" tabindex="-1">
+<h1>Limites connues</h1><p><a href="#generales">En bref</a> · <a href="#caps">Photos sans cap</a> · <a href="#cap-faux">Photos au cap faux</a> · <a href="#sature">Serveur de photos saturé</a></p><h2 id="generales">En bref</h2><ul><li>Une photo tous les 10 m environ : le rendu est un accéléré en fondu enchaîné, où véhicules et piétons apparaissent et disparaissent.</li><li>La qualité dépend de la couverture Panoramax ; un tronçon sans photo est signalé.</li><li>Sans cap enregistré, la caméra est supposée tournée dans le sens de la marche (voir <a href="limites.html#caps">Photos sans cap</a>).</li><li>L’export dure autant que la lecture, onglet affiché.</li><li>Le message à la fermeture de la page est celui du navigateur.</li><li>Les photos ne sont pas décrites : pour un lecteur d’écran, les consignes de direction et les noms de voie en tiennent lieu.</li><li>La vidéo exportée est muette, sans description ni transcription.</li></ul><h2 id="caps">Photos sans cap</h2>
 <p>Pour orienter un panorama 360° dans le sens de la marche, le widget a besoin de son cap : la direction, sur le terrain, que regarde le centre de l’image. Certaines séquences n’en ont pas, et Panoramax donne alors <code>0°</code>, c’est-à-dire le nord.</p>
 <h3>L’exemple du château de Vincennes</h3>
 <p>Itinéraire à pied de la mairie de Vincennes à la porte d’Italie. Le long des douves, les photos viennent d’une séquence de 356 panoramas pris à la GoPro Max le 18/09/2024 (<code>e3ad6dc4-f140-4057-963e-12596147993a</code>). Toutes ont un cap de <code>0°</code> (<code>view:azimuth</code> dans l’API, <code>PoseHeadingDegrees</code> dans les métadonnées d’origine), alors que le marcheur allait tantôt vers l’ouest, tantôt vers le sud ou l’est.</p>
 <p>Le widget tenait ce <code>0°</code> pour exact : il faisait pivoter la vue de l’angle entre le trajet et le nord. En marchant vers l’ouest, on regardait donc sur le côté, vers les remparts.</p>
-<figure><img src="assets/img/cap-absent-avant.webp" alt="La vue est tournée vers les remparts, avec de l’herbe au premier plan, alors que la flèche indique d’aller tout droit"><figcaption>Avant : la vue est de côté, la flèche pointe vers l’herbe. Photo © tdelmas, etalab-2.0.</figcaption></figure>
+<figure role="group" aria-label="Avant : la vue est de côté, la flèche pointe vers l’herbe. Photo © tdelmas, etalab-2.0."><img src="assets/img/cap-absent-avant.webp" alt="La vue est tournée vers les remparts, avec de l’herbe au premier plan, alors que la flèche indique d’aller tout droit"><figcaption>Avant : la vue est de côté, la flèche pointe vers l’herbe. Photo © tdelmas, etalab-2.0.</figcaption></figure>
 <p>L’image elle-même n’est pas en cause : son centre regarde bien le chemin devant le marcheur.</p>
-<figure><img src="assets/img/cap-absent-apres.jpg" alt="La vue suit le chemin qui longe la douve, la flèche est posée dessus"><figcaption>Après correction, même séquence dans le même secteur : la vue suit le chemin. Photo © tdelmas, etalab-2.0.</figcaption></figure>
+<figure role="group" aria-label="Après correction, même séquence dans le même secteur : la vue suit le chemin. Photo © tdelmas, etalab-2.0."><img src="assets/img/cap-absent-apres.jpg" alt="La vue suit le chemin qui longe la douve, la flèche est posée dessus"><figcaption>Après correction, même séquence dans le même secteur : la vue suit le chemin. Photo © tdelmas, etalab-2.0.</figcaption></figure>
 <h3>La correction</h3>
 <ul><li>Si <strong>toutes</strong> les photos d’une séquence ont un cap nul, il est considéré comme absent.</li>
 <li>Le cap est alors déduit du déplacement, d’après les positions GPS et l’ordre des prises de vue.</li>
@@ -67,8 +67,8 @@
 <p>Un cap peut aussi être renseigné mais inexact. Le widget le suit, et la vue regarde alors dans une mauvaise direction.</p>
 <h3>L’exemple de la rue de Paris, à Montreuil</h3>
 <p>Itinéraire à pied de Montreuil vers le sud-ouest de Paris. Sur les premières centaines de mètres, les photos viennent d’une séquence prise à la GoPro Max sur le toit d’une voiture le 18/08/2025 (<code>f3446154-fdeb-43a9-bd3a-7ec475ca3b0a</code>). La vue regarde vers l’arrière : on parcourt le trajet à reculons, et la flèche indique la direction opposée à celle de l’image.</p>
-<figure><img src="assets/img/cap-faux-vue.jpg" alt="La vue regarde l’arrière de la voiture, la flèche est posée sur le toit et pointe à l’opposé du sens de marche"><figcaption>Le défaut à 320 m du départ. Photo © contributeur Panoramax, etalab-2.0.</figcaption></figure>
-<figure><img src="assets/img/cap-faux-panorama.jpg" alt="Le panorama complet : le centre de l’image regarde les façades, la chaussée file vers la gauche et vers la droite"><figcaption>Le panorama d’origine : la caméra est montée de côté, l’avant de la voiture est à droite du centre. Photo © contributeur Panoramax, etalab-2.0.</figcaption></figure>
+<figure role="group" aria-label="Le défaut à 320 m du départ. Photo © contributeur Panoramax, etalab-2.0."><img src="assets/img/cap-faux-vue.jpg" alt="La vue regarde l’arrière de la voiture, la flèche est posée sur le toit et pointe à l’opposé du sens de marche"><figcaption>Le défaut à 320 m du départ. Photo © contributeur Panoramax, etalab-2.0.</figcaption></figure>
+<figure role="group" aria-label="Le panorama d’origine : la caméra est montée de côté, l’avant de la voiture est à droite du centre. Photo © contributeur Panoramax, etalab-2.0."><img src="assets/img/cap-faux-panorama.jpg" alt="Le panorama complet : le centre de l’image regarde les façades, la chaussée file vers la gauche et vers la droite"><figcaption>Le panorama d’origine : la caméra est montée de côté, l’avant de la voiture est à droite du centre. Photo © contributeur Panoramax, etalab-2.0.</figcaption></figure>
 <h3>La cause</h3>
 <p>La voiture roule à un cap d’environ 255°. Les photos sont enregistrées à 349° (<code>view:azimuth</code>), soit un centre d’image tourné vers la droite du véhicule. La succession des images montre qu’il regarde en réalité vers la gauche : le cap est inversé de 180°.</p>
 <h3>Pourquoi le widget ne le corrige pas</h3>
@@ -88,9 +88,10 @@
 <li>Après huit essais sans succès, la vue indique « Photo indisponible » au lieu de garder l’image précédente.</li></ul>
 <h3>La limite qui reste</h3>
 <p>Les tuiles sont rapides à afficher mais multiplient les requêtes : un long trajet lu d’une traite peut atteindre la limite d’une instance. Les photos d’une autre instance ne sont pas toujours équivalentes : elles peuvent être plus anciennes, ou classiques au lieu de panoramiques.</p>
-<footer>Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
-  </main>
+</main>
 </div>
+<footer class="pied">Extension non officielle construite sur <a href="https://github.com/IGNF/geopf-extensions-openlayers">geopf-extensions-openlayers</a> (IGNF, AGPL-3.0). Photos : <a href="https://panoramax.fr">Panoramax</a> et ses contributeurs. Services : Géoplateforme. Carte : <a href="https://openlayers.org">OpenLayers</a>.</footer>
+<noscript><style>@media (max-width: 900px) { .side { display: block; position: static; } .shell { flex-direction: column; } }</style></noscript>
 <script src="assets/js/navigation.js"></script>
 </body>
 </html>
