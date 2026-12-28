@@ -884,3 +884,14 @@
         display: none;
     }
 }
+
+/* lu par les lecteurs d'écran seulement */
+.gpf-route-immersive__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

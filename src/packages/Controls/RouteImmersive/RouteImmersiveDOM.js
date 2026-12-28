@@ -130,7 +130,7 @@ var RouteImmersiveDOM = {
         withIcon(this._exportButton, "export");
         this._gpxButton = button(this._addUID("GProuteImmersiveGpx"), "Télécharger l'itinéraire (GPX)", "fr-btn--tertiary", "GPX");
         withIcon(this._gpxButton, "download");
-        this._shareButton = button(this._addUID("GProuteImmersiveShare"), "Copier le lien vers cet endroit", "fr-btn--tertiary", "Partager");
+        this._shareButton = button(this._addUID("GProuteImmersiveShare"), "Partager : copier le lien vers cet endroit", "fr-btn--tertiary", "Partager");
         withIcon(this._shareButton, "share");
 
         const transport = element("div", "gpf-route-immersive__group");
@@ -145,6 +145,7 @@ var RouteImmersiveDOM = {
         this._turnMarks = element("div", "gpf-route-immersive__turns");
         this._gapStrip = element("div", "gpf-route-immersive__gaps");
         this._gapStrip.hidden = true;
+        this._gapStrip.setAttribute("role", "img");
         // profil altimétrique, à l'aplomb de la barre
         this._profile = element("div", "gpf-route-immersive__profile");
         this._profile.hidden = true;
@@ -199,7 +200,8 @@ var RouteImmersiveDOM = {
         this._contribute.target = "_blank";
         this._contribute.rel = "noopener";
         this._contribute.textContent = "Ajouter les photos manquantes sur Panoramax";
-        this._shareStart = button(this._addUID("GProuteImmersiveShareStart"), "Copier le lien vers cet itinéraire", "fr-btn--tertiary", "Partager");
+        this._contribute.title = "Ajouter les photos manquantes sur Panoramax (nouvelle fenêtre)";
+        this._shareStart = button(this._addUID("GProuteImmersiveShareStart"), "Partager : copier le lien vers cet itinéraire", "fr-btn--tertiary", "Partager");
         withIcon(this._shareStart, "share");
         this._gpxStart = button(this._addUID("GProuteImmersiveGpxStart"), "Télécharger l'itinéraire (GPX)", "fr-btn--tertiary", "GPX");
         withIcon(this._gpxStart, "download");
@@ -223,7 +225,10 @@ var RouteImmersiveDOM = {
         body.append(this._exportText, this._exportProgress);
         this._exportBar.append(icon, body, this._exportPercent, this._exportCancel);
 
-        container.append(this._message, overlay, this._exportBar);
+        // messages d'état annoncés aux lecteurs d'écran, sans le détail photo par photo
+        this._status = element("p", "gpf-route-immersive__status");
+        this._status.setAttribute("role", "status");
+        container.append(this._message, this._status, overlay, this._exportBar);
         return container;
     },
 

@@ -415,7 +415,16 @@ class RouteImmersive extends Control {
             gap.title = `Sans photo sur ${Math.round((to - from) / 10) * 10} m`;
             return gap;
         }));
+        const stretches = gaps.map(({ from, to }) => `de ${Math.round(from / 10) * 10} à ${Math.round(Math.min(to, length) / 10) * 10} m`);
+        this._gapStrip.setAttribute("aria-label", `Tronçons sans photo : ${stretches.join(", ")}`);
         this._createProfile();
+    }
+
+    /** Annonce un message d'état aux lecteurs d'écran ; le même n'est pas répété. @private */
+    _tell (message) {
+        if (this._status.textContent !== message) {
+            this._status.textContent = message;
+        }
     }
 
     /** Profil déplié ? Le dernier choix de l'usager, sinon selon la place disponible. @private */
@@ -683,6 +692,7 @@ class RouteImmersive extends Control {
         const label = button.querySelector("span:last-child");
         const before = label.textContent;
         const confirm = (text) => {
+            this._tell(text);
             label.textContent = text;
             setTimeout(() => label.textContent = before, 2000);
         };
@@ -859,6 +869,21 @@ class RouteImmersive extends Control {
         }
         const date = frame.photo ? ` · ${new Date(frame.photo.time).toLocaleDateString("fr-FR")}` : "";
         const switched = this._trip.switched ? " · serveur saturé, photos d'autres serveurs" : "";
+        // l'état des photos ne remplace ou n'efface que ses propres annonces
+        let state = null;
+        if (blocked) {
+            state = wait;
+        } else if (frame.photo && buffer.failed(this._current)) {
+            state = "Photo indisponible";
+        } else if (buffer.get(this._current)) {
+            state = this._trip.switched ? "Serveur saturé : photos d'autres serveurs" : "";
+        }
+        if (state !== null && state !== this._photoState) {
+            if (state || this._status.textContent === this._photoState || this._status.textContent.startsWith("Mise en mémoire")) {
+                this._tell(state);
+            }
+            this._photoState = state;
+        }
         const info = `${Math.round(frame.point.at)} m · photo ${this._current + 1}/${frames.length}${date}${switched}`;
         if (this._info.textContent !== info) {
             this._info.textContent = info;
@@ -956,6 +981,9 @@ class RouteImmersive extends Control {
                 // la photo courante s'affiche dès qu'elle arrive, sans attendre les suivantes
                 this._render();
                 this._info.textContent = `Mise en mémoire… ${buffer.ready()}/${needed}`;
+                if (!buffer.blocked()) {
+                    this._tell("Mise en mémoire des photos…");
+                }
                 return;
             }
             this._waiting = false;
@@ -1053,6 +1081,7 @@ class RouteImmersive extends Control {
         }
         const { points, frames, metadata, names } = this._trip;
         this._exportBar.hidden = false;
+        this._tell("Export de la vidéo lancé");
         this._exportButton.disabled = true;
         this.getMap().getTargetElement().classList.add("gpf-immersive-exporting");
         window.addEventListener("beforeunload", this._onBeforeUnload);
@@ -1078,6 +1107,7 @@ class RouteImmersive extends Control {
                 setTimeout(() => URL.revokeObjectURL(link.href), 60000);
                 this._export = null;
                 this._endExport();
+                this._tell("Vidéo prête, téléchargement lancé");
                 this.dispatchEvent({ type : "routeimmersive:export", content : blob });
             }
         });
@@ -1088,6 +1118,7 @@ class RouteImmersive extends Control {
         if (this._export) {
             this._export.cancel();
             this._export = null;
+            this._tell("Export de la vidéo annulé");
         }
         this._exportBar.hidden = true;
         this._exportButton.disabled = false;
